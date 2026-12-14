@@ -1,5 +1,7 @@
 # Secret Scan & SBOM License Check · ShipShield
 
+[![zhiyuanvision-lang/ShipShield MCP server](https://glama.ai/mcp/servers/zhiyuanvision-lang/ShipShield/badges/score.svg)](https://glama.ai/mcp/servers/zhiyuanvision-lang/ShipShield)
+
 > **Pre-flight code security, redacted secret scanning (`<first4>****`), AI slopsquatting supply-chain gate, CWE-mapped vibe-code SAST rules, and CycloneDX 1.5 SBOM copyleft compliance — 100% locally.**
 
 ![ShipShield Demo](assets/demo-shipshield-en.gif)
@@ -98,7 +100,9 @@ Optional environment variables:
 ## Pricing & Privacy
 
 - **100% Local**: Zero source code uploaded to external servers, zero raw secrets echoed or stored unredacted.
-- **7-Day Free Trial**: Full functionality for 7 days, then one-time Pro purchase (¥49.9 / $24.9, no subscription).
+- **Try before you subscribe**: the built-in example in the Studio runs without Pro and without signing in, so you see the full scan (secrets, supply chain, CWE SAST, licenses and SBOM), the Go / No-Go gate and the certificate text first. Scanning your own code, and downloading or copying anything out, needs Pro.
+- **Pro subscription with a 7-day free trial**: ShipShield's tools need Pro. Pro is a subscription: ¥3.9 / month in mainland China (WeChat Pay) or $19.9 / year elsewhere (card), renewing automatically. First-time subscribers get a 7-day free trial: you sign the WeChat auto-renewal contract or enter a card, nothing is charged that day, and the first charge comes 7 days later. Cancel during the trial and you pay nothing; cancel any time later and access lasts to the end of the paid period.
+- There is no trial without an account: sign in from the Studio (`shipshield serve --open`) to subscribe. Earlier one-time purchases remain valid forever.
 
 ## Links
 

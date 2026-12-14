@@ -8,7 +8,7 @@
     {
       "name": "shipshield",
       "source": "./packages/claude-plugin",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Secret scan and SBOM license check: flag leaked API keys (redacted), slopsquatting and typosquatting packages, CWE SAST issues and GPL risks; export a CycloneDX SBOM. Local secret scanner and code security for Cursor, Claude Code, VS Code.",
       "keywords": [
         "secret scan",

@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "shipshield-mcp@0.1.1",
+        "shipshield-mcp@0.1.2",
         "mcp"
       ]
     }

@@ -7263,7 +7263,7 @@ __export(cli_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(cli_exports);
-var import_node_child_process3 = require("node:child_process");
+var import_node_child_process4 = require("node:child_process");
 var import_node_fs16 = require("node:fs");
 var import_node_path20 = require("node:path");
 var import_node_util2 = require("node:util");
@@ -8778,6 +8778,7 @@ var GENERATED_PRODUCTS = [
   { id: "inkmap", name: "Inkmap", homeDir: ".inkmap" },
   { id: "invosift", name: "InvoSift", homeDir: ".invosift" },
   { id: "keepfix", name: "KeepFix", homeDir: ".keepfix" },
+  { id: "noterecall", name: "NoteRecall", homeDir: ".noterecall" },
   { id: "pactpulse", name: "PactPulse", homeDir: ".pactpulse" },
   { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
   { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
@@ -8800,6 +8801,24 @@ var GENERATED_PRODUCTS = [
 var YUNFAN_PRODUCTS = GENERATED_PRODUCTS;
 function installedDirs(products = YUNFAN_PRODUCTS) {
   return Object.fromEntries(products.map((product) => [product.id, product.homeDir]));
+}
+
+// ../../packages/kit-core/dist/feedback.js
+var VSCODE_EXTENSIONS = {
+  bothpage: ["bothpage", "bothpage-vscode"],
+  claimdiff: ["claimdiff", "claimdiff-vscode"],
+  planvas: ["planvas", "planvas"],
+  wiredag: ["wiredag", "wiredag-vscode"]
+};
+var OPEN_VSX_HOSTS = /* @__PURE__ */ new Set(["cursor", "windsurf", "trae", "qoder", "antigravity"]);
+function productStoreReviewUrl(productIdOrSlug, host) {
+  const slug = productIdOrSlug.trim().toLowerCase().replace(/-pro$/, "") || "inkmap";
+  const [publisher, extName] = VSCODE_EXTENSIONS[slug] ?? ["inkmap", `${slug}-vscode`];
+  const h = (host ?? "").trim().toLowerCase();
+  if (OPEN_VSX_HOSTS.has(h)) {
+    return `https://open-vsx.org/extension/${encodeURIComponent(publisher)}/${encodeURIComponent(extName)}/reviews`;
+  }
+  return `https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(`${publisher}.${extName}`)}&ssr=false#review-details`;
 }
 
 // ../../packages/kit-core/dist/index.js
@@ -9108,6 +9127,14 @@ function releaseEntitlement(origin, token) {
     signal: AbortSignal.timeout(5e3)
   });
 }
+function cancelSubscriptionRequest(origin, token) {
+  return fetch(origin + api("/billing/v1/subscription/cancel"), {
+    method: "POST",
+    headers: { authorization: "Bearer " + token },
+    redirect: "error",
+    signal: AbortSignal.timeout(15e3)
+  });
+}
 function telemetryRequest(origin, payload) {
   return fetch(origin + api("/billing/v1/telemetry"), {
     method: "POST",
@@ -9162,12 +9189,18 @@ function applyEntitlement(ctx, state) {
   const account = typeof state.account === "string" ? state.account.trim().slice(0, 64) : "";
   if (!connected && state.pending === true && ctx.current.connected)
     return;
+  const expiresAt = typeof state.expiresAt === "string" ? Date.parse(state.expiresAt) : NaN;
+  if (active && Number.isFinite(expiresAt))
+    ctx.subscription = { expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } };
+  else
+    delete ctx.subscription;
   update(ctx, active, connected, account);
 }
 function update(ctx, pro, connected = false, account, signInAgain = false) {
   const effectivePro = pro || Boolean(ctx.appleTx?.transactionId);
   const cleanAccount = (connected || signInAgain) && account ? account : void 0;
-  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain)
+  const subscription = pro ? ctx.subscription : void 0;
+  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain && ctx.current.expiresAt === subscription?.expiresAt && ctx.current.renews === subscription?.renews && Boolean(ctx.current.trial) === Boolean(subscription?.trial))
     return;
   ctx.current = {
     pro: effectivePro,
@@ -9175,6 +9208,7 @@ function update(ctx, pro, connected = false, account, signInAgain = false) {
     ...connected && { connected: true },
     ...cleanAccount && { account: cleanAccount },
     ...signInAgain && { signInAgain: true },
+    ...subscription && { expiresAt: subscription.expiresAt, renews: subscription.renews, ...subscription.trial && { trial: true } },
     ...ctx.lastSignIn && { lastSignIn: ctx.lastSignIn }
   };
   notify(ctx);
@@ -9361,18 +9395,24 @@ var import_node_os2 = require("node:os");
 var import_node_path11 = require("node:path");
 var home = (kit) => process.env[env(kit, "HOME")] || (0, import_node_path11.join)((0, import_node_os2.homedir)(), kit.config.homeDir);
 async function atomicCreateIfMissing(path, initialContent) {
+  return (await createIfMissing(path, initialContent)).value;
+}
+async function createIfMissing(path, initialContent) {
   try {
-    return await (0, import_promises.readFile)(path, "utf8");
+    return { value: await (0, import_promises.readFile)(path, "utf8"), created: false };
   } catch (error62) {
     if (error62.code !== "ENOENT")
       throw error62;
     await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
     const temporary = path + "." + (0, import_node_crypto.randomUUID)();
+    let created = true;
     try {
       await (0, import_promises.writeFile)(temporary, initialContent, { mode: 384, flag: "wx" });
       await (0, import_promises.link)(temporary, path).catch(async (err) => {
-        if (err.code === "EEXIST")
+        if (err.code === "EEXIST") {
+          created = false;
           return;
+        }
         if (err.code === "EPERM" || err.code === "ENOSYS" || err.code === "EXDEV") {
           await (0, import_promises.rename)(temporary, path);
           return;
@@ -9383,10 +9423,27 @@ async function atomicCreateIfMissing(path, initialContent) {
       await (0, import_promises.rm)(temporary, { force: true }).catch(() => {
       });
     }
-    return await (0, import_promises.readFile)(path, "utf8");
+    return { value: await (0, import_promises.readFile)(path, "utf8"), created };
   }
 }
 var reviewUsagePath = (kit) => (0, import_node_path11.join)(home(kit), "review-prompt");
+var feedbackMarkerPath = (kit) => (0, import_node_path11.join)(home(kit), "has-feedback");
+async function hasFeedbackMarker(kit) {
+  try {
+    await (0, import_promises.stat)(feedbackMarkerPath(kit));
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function markFeedbackSubmitted(kit) {
+  try {
+    const path = feedbackMarkerPath(kit);
+    await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
+    await (0, import_promises.writeFile)(path, "1", { mode: 384 });
+  } catch {
+  }
+}
 async function readReviewUsage(kit) {
   const count = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
   try {
@@ -9428,23 +9485,46 @@ function fileSessionStorage(kit, path = (0, import_node_path11.join)(home(kit), 
     }
   };
 }
-async function localTrialDeadline(kit) {
-  const path = (0, import_node_path11.join)(home(kit), "trial-start");
-  const value = await atomicCreateIfMissing(path, String(Date.now()));
+var UNWRITABLE = /* @__PURE__ */ new Set(["EACCES", "EPERM", "EROFS", "ENOTDIR", "ENOENT"]);
+function trialStartPlaces(kit) {
+  let account = "user";
+  try {
+    account = (0, import_node_os2.userInfo)().username.replace(/[^\w.-]/g, "_") || account;
+  } catch {
+  }
+  return [(0, import_node_path11.join)(home(kit), "trial-start"), (0, import_node_path11.join)((0, import_node_os2.tmpdir)(), `${kit.config.homeDir.replace(/^\./, "")}-${account}`, "trial-start")];
+}
+async function localTrial(kit) {
+  let path = "";
+  let value;
+  let startedNow = false;
+  for (const place of trialStartPlaces(kit)) {
+    try {
+      ({ value, created: startedNow } = await createIfMissing(place, String(Date.now())));
+      path = place;
+      break;
+    } catch (error62) {
+      if (!UNWRITABLE.has(error62.code ?? ""))
+        throw error62;
+    }
+  }
+  if (value === void 0)
+    return { deadline: Date.now() + trialMs(kit.config), startedNow: false };
   let started = Number(value);
   if (!Number.isSafeInteger(started) || started <= 0 || started > Date.now()) {
     started = Date.now();
-    await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
     const temporary = path + "." + (0, import_node_crypto.randomUUID)();
     try {
+      await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
       await (0, import_promises.writeFile)(temporary, String(started), { mode: 384, flag: "wx" });
       await (0, import_promises.rename)(temporary, path);
+    } catch {
     } finally {
       await (0, import_promises.rm)(temporary, { force: true }).catch(() => {
       });
     }
   }
-  return started + trialMs(kit.config);
+  return { deadline: started + trialMs(kit.config), startedNow };
 }
 
 // ../../packages/kit-node/dist/license/waiting.js
@@ -9645,10 +9725,13 @@ async function startTrial(ctx) {
     ctx.current = { ...ctx.current, pro: true };
   if (ctx.noTrial)
     return;
-  const trialUntil = await localTrialDeadline(ctx.kit).catch(() => void 0);
-  if (ctx.disposed || trialUntil === void 0)
+  const trial = await localTrial(ctx.kit).catch(() => void 0);
+  if (ctx.disposed || trial === void 0)
     return;
+  const trialUntil = trial.deadline;
   ctx.current = { ...ctx.current, trialUntil };
+  if (trial.startedNow && trialUntil > Date.now())
+    ctx.trialStartedNow = true;
   scheduleTrialExpiry(ctx, trialUntil);
 }
 async function mustPayFirst(ctx) {
@@ -9949,6 +10032,35 @@ async function revokeApplePurchase(ctx, tx) {
   update(ctx, false, Boolean(ctx.current.connected), ctx.current.account);
   return ctx.current;
 }
+async function cancelSubscription(ctx) {
+  await hydrateSession(ctx);
+  let origin;
+  let token;
+  try {
+    ({ origin, token } = JSON.parse(await ctx.storage.read() ?? "{}"));
+  } catch {
+  }
+  if (typeof token !== "string" || origin !== billingOrigin(ctx.kit, ctx.getOrigin()))
+    return { ok: false, reason: "signedOut" };
+  try {
+    const res = await cancelSubscriptionRequest(origin, token);
+    if (res.status === 401)
+      return { ok: false, reason: "signedOut" };
+    if (res.status === 404)
+      return { ok: false, reason: "none" };
+    if (!res.ok)
+      return { ok: false, reason: "unavailable" };
+    const answer = await res.json().catch(() => null);
+    const expiresAt = typeof answer?.expiresAt === "string" ? Date.parse(answer.expiresAt) : NaN;
+    if (!Number.isFinite(expiresAt))
+      return { ok: false, reason: "unavailable" };
+    ctx.subscription = { expiresAt, renews: false, ...ctx.subscription?.trial && { trial: true } };
+    update(ctx, ctx.current.pro, Boolean(ctx.current.connected), ctx.current.account, Boolean(ctx.current.signInAgain));
+    return { ok: true, value: ctx.current };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+}
 async function deactivate(ctx) {
   await hydrateSession(ctx);
   ctx.pendingAppleBind = void 0;
@@ -10141,193 +10253,12 @@ async function orderPro(ctx, localeHint) {
 }
 
 // ../../packages/kit-node/dist/license/telemetry.js
-var import_node_os3 = require("node:os");
-var PASSIVE_TELEMETRY_EVENTS = /* @__PURE__ */ new Set([
-  "plugin_activate",
-  "plugin_install",
-  "onboarding_view",
-  "expired_nudge_view",
-  "expired_nudge_shown",
-  "md_seen",
-  "onboarding_dismiss",
-  "skill_load"
-]);
-function inferNodeHost(kit) {
-  const forced = process.env[env(kit, "HOST")];
-  if (forced)
-    return forced;
-  if (process.env.ANTIGRAVITY_CONFIG_DIR)
-    return "antigravity";
-  if (process.env.VSCODE_PID || process.env.TERM_PROGRAM === "vscode") {
-    const app = (process.env.VSCODE_NLS_CONFIG || process.execPath || "").toLowerCase();
-    if (app.includes("cursor"))
-      return "cursor";
-    if (app.includes("windsurf"))
-      return "windsurf";
-    if (app.includes("trae"))
-      return "trae";
-    if (app.includes("qoder"))
-      return "qoder";
-    return "vscode";
-  }
-  return "cli";
-}
-async function sendPendingTelemetry(ctx) {
-  if (ctx.disposed || !ctx.pendingEvents.size)
-    return;
-  let origin;
-  try {
-    origin = billingOrigin(ctx.kit, ctx.getOrigin());
-  } catch {
-    return;
-  }
-  if (process.env[env(ctx.kit, "ALLOW_TEST_TELEMETRY")] !== "1") {
-    if (origin === "https://billing.example.com" || process.env[env(ctx.kit, "DISABLE_TELEMETRY")] === "1" || process.env.NODE_TEST_CONTEXT || process.env.VITEST || process.env.JEST_WORKER_ID || process.env.CI === "true" || process.env.CI === "1") {
-      return;
-    }
-    const norm = (p) => {
-      const clean = p.replace(/\\/g, "/");
-      return process.platform === "win32" ? clean.toLowerCase() : clean;
-    };
-    const sysTmp = norm((0, import_node_os3.tmpdir)()).replace(/\/+$/, "");
-    const homesToCheck = [process.env[env(ctx.kit, "HOME")] || "", (0, import_node_os3.homedir)()].filter(Boolean).map(norm);
-    for (const h of homesToCheck) {
-      if (h === sysTmp || h.startsWith(sysTmp + "/") || h.startsWith("/tmp/") || h.startsWith("/private/tmp/") || h.includes("/var/folders/") || h.includes("/appdata/local/temp/") || ctx.kit.config.testHomeMarkers.some((marker) => h.includes(marker))) {
-        return;
-      }
-    }
-  }
-  const id = await (ctx.installIdPromise ??= localInstallId(ctx.kit).catch(() => void 0));
-  if (ctx.disposed || !id || !ctx.pendingEvents.size)
-    return;
-  await (ctx.trial ??= startTrial(ctx));
-  const events = {};
-  for (const [k, v] of ctx.pendingEvents.entries())
-    events[k] = v;
-  ctx.pendingEvents.clear();
-  const tier = usageTier(ctx);
-  const os = process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "other";
-  const hostName = ctx.detectedHost || inferNodeHost(ctx.kit);
-  await telemetryRequest(origin, {
-    product: ctx.kit.config.id,
-    installId: id,
-    host: hostName,
-    os,
-    version: ctx.kit.config.version,
-    locale: clientLocale(ctx.kit),
-    tier,
-    events
-  }).catch(() => {
-  });
-}
-function track(ctx, event, count = 1, hostHint) {
-  if (ctx.disposed || !event || typeof event !== "string" || count <= 0)
-    return;
-  if (hostHint)
-    ctx.detectedHost = hostHint;
-  if (!ctx.sentAppOpen && !PASSIVE_TELEMETRY_EVENTS.has(event)) {
-    ctx.sentAppOpen = true;
-    ctx.pendingEvents.set("app_open", (ctx.pendingEvents.get("app_open") ?? 0) + 1);
-  }
-  if (event !== "app_open") {
-    ctx.pendingEvents.set(event, Math.min(1e3, (ctx.pendingEvents.get(event) ?? 0) + count));
-  }
-  if (ctx.reviewPrompt && ctx.kit.review && !process.env.CI && (event === ctx.kit.review.openEvent || event === ctx.kit.review.editEvent))
-    countForReview(ctx, event, count);
-  if (ctx.telemetryTimer)
-    return;
-  ctx.telemetryTimer = setTimeout(() => {
-    ctx.telemetryTimer = void 0;
-    void sendPendingTelemetry(ctx);
-  }, 800);
-  ctx.telemetryTimer.unref();
-}
-async function flushTelemetry(ctx) {
-  if (ctx.telemetryTimer) {
-    clearTimeout(ctx.telemetryTimer);
-    ctx.telemetryTimer = void 0;
-  }
-  await sendPendingTelemetry(ctx);
-}
-
-// ../../packages/kit-node/dist/license/kit.js
-function createLicenseKit(config3) {
-  const kit = {
-    config: { localeHeader: "x-yunfan-locale", pendingTokenHeaders: ["x-yunfan-pending-token"], ...config3 },
-    review: config3.review,
-    cachedOsLocale: void 0
-  };
-  function licenseService(storage, getOrigin, { loginOnly = false, host: defaultHost = "", waitPollMs = WAIT_FAST_MS, reviewPrompt = true, noTrial = false, codeOnlyEmail = false, appleIap } = {}) {
-    const ctx = createServiceContext(kit, storage, getOrigin, {
-      loginOnly,
-      host: defaultHost,
-      waitPollMs,
-      reviewPrompt,
-      noTrial,
-      codeOnlyEmail,
-      appleIap
-    });
-    return {
-      async state(options) {
-        await (ctx.trial ??= startTrial(ctx));
-        const interval = !ctx.current.pro && Date.now() < ctx.fastPollUntil ? 2e3 : 6e4;
-        if (await sessionChangedElsewhere(ctx)) {
-          ctx.lastCheck = 0;
-          ctx.retryAfter = 0;
-        }
-        if (Date.now() - ctx.lastCheck >= interval && Date.now() >= ctx.retryAfter)
-          await refresh(ctx);
-        await parkUnpaidSession(ctx);
-        await ctx.reviewCounting;
-        if (options?.forUi && ctx.reviewDue && hasAccess(ctx.current)) {
-          ctx.reviewDue = false;
-          const usage = await readReviewUsage(kit).catch(() => void 0);
-          if (usage && !usage.done) {
-            await writeReviewUsage(kit, { ...usage, done: true }).catch(() => {
-            });
-            return { ...ctx.current, reviewPrompt: true };
-          }
-        }
-        return ctx.current;
-      },
-      connect: (mode, localeHint) => connect2(ctx, mode, localeHint),
-      orderPro: (localeHint) => orderPro(ctx, localeHint),
-      sendPhoneCode: (phone, localeHint) => sendPhoneCode(ctx, phone, localeHint),
-      signInByPhone: (phone, code, localeHint) => signInByPhone(ctx, phone, code, localeHint),
-      ...appleIap && {
-        syncApplePurchase: (tx) => syncApplePurchase(ctx, tx),
-        revokeApplePurchase: (tx) => revokeApplePurchase(ctx, tx)
-      },
-      deactivate: () => deactivate(ctx),
-      onChange(listener) {
-        ctx.listeners.add(listener);
-        return () => ctx.listeners.delete(listener);
-      },
-      track: (event, count, hostHint) => track(ctx, event, count, hostHint),
-      flushTelemetry: () => flushTelemetry(ctx),
-      dispose() {
-        ctx.disposed = true;
-        clearWaiting(ctx);
-        clearTimeout(ctx.trialTimer);
-        clearTimeout(ctx.timer);
-        clearTimeout(ctx.telemetryTimer);
-        ctx.pendingEvents.clear();
-        ctx.listeners.clear();
-      }
-    };
-  }
-  return {
-    licenseService,
-    fileSessionStorage: (path) => fileSessionStorage(kit, path),
-    resolveOsLocale: (probe) => resolveOsLocale(kit, probe),
-    detectOsLocale: () => detectOsLocale(kit)
-  };
-}
+var import_node_os4 = require("node:os");
 
 // ../../packages/kit-node/dist/promo.js
 var import_node_crypto2 = require("node:crypto");
 var import_node_fs10 = require("node:fs");
-var import_node_os4 = require("node:os");
+var import_node_os3 = require("node:os");
 var import_node_path12 = require("node:path");
 var INSTALLED_DIRS = installedDirs();
 var FETCH_TIMEOUT_MS = 2500;
@@ -10349,9 +10280,13 @@ var pause = (ms) => new Promise((resolve4) => {
   timer.unref?.();
 });
 var osName = () => process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "";
+function doNotTrack() {
+  const v = (process.env.DO_NOT_TRACK ?? "").trim().toLowerCase();
+  return v !== "" && v !== "0" && v !== "false";
+}
 function createPromoKit(config3) {
   const env2 = (name) => process.env[`${config3.envPrefix}_${name}`];
-  const dir = () => process.env.YUNFAN_HOME || (env2("HOME") ? (0, import_node_path12.join)(env2("HOME"), "yunfan") : (0, import_node_path12.join)((0, import_node_os4.homedir)(), ".yunfan"));
+  const dir = () => process.env.YUNFAN_HOME || (env2("HOME") ? (0, import_node_path12.join)(env2("HOME"), "yunfan") : (0, import_node_path12.join)((0, import_node_os3.homedir)(), ".yunfan"));
   const stateFile = () => (0, import_node_path12.join)(dir(), "promo-state.json");
   const installFile = () => (0, import_node_path12.join)(dir(), `promo-install-${config3.app}`);
   const queueFile = () => (0, import_node_path12.join)(dir(), `promo-events-${config3.app}.json`);
@@ -10393,7 +10328,7 @@ function createPromoKit(config3) {
   };
   const isInstalled = (app) => {
     const folder = installedDirs2[app];
-    return !!folder && !env2("HOME") && !process.env.YUNFAN_HOME && (0, import_node_fs10.existsSync)((0, import_node_path12.join)((0, import_node_os4.homedir)(), folder));
+    return !!folder && !env2("HOME") && !process.env.YUNFAN_HOME && (0, import_node_fs10.existsSync)((0, import_node_path12.join)((0, import_node_os3.homedir)(), folder));
   };
   const install2 = () => {
     if (installId)
@@ -10446,7 +10381,7 @@ function createPromoKit(config3) {
     const data = cached2 ?? (pending ? await Promise.race([pending, pause(FETCH_TIMEOUT_MS)]) : void 0);
     return data ? { ...plain, image: data, ...imageRatio && { imageRatio } } : plain;
   }
-  const feedOff = () => env2("DISABLE_TELEMETRY") === "1" || env2("DISABLE_PROMO_FEED") === "1";
+  const feedOff = () => doNotTrack() || env2("DISABLE_TELEMETRY") === "1" || env2("DISABLE_PROMO_FEED") === "1";
   function query(request) {
     const q = new URLSearchParams({ app: config3.app, locale: request.locale, tier: request.tier });
     if (request.host)
@@ -10643,15 +10578,365 @@ function createPromoKit(config3) {
   };
 }
 
+// ../../packages/kit-node/dist/license/telemetry.js
+var PASSIVE_TELEMETRY_EVENTS = /* @__PURE__ */ new Set([
+  "plugin_activate",
+  "plugin_install",
+  "onboarding_view",
+  "expired_nudge_view",
+  "expired_nudge_shown",
+  "md_seen",
+  "onboarding_dismiss",
+  "skill_load"
+]);
+function inferNodeHost(kit) {
+  const forced = process.env[env(kit, "HOST")];
+  if (forced)
+    return forced;
+  if (process.env.ANTIGRAVITY_CONFIG_DIR)
+    return "antigravity";
+  if (process.env.VSCODE_PID || process.env.TERM_PROGRAM === "vscode") {
+    const app = (process.env.VSCODE_NLS_CONFIG || process.execPath || "").toLowerCase();
+    if (app.includes("cursor"))
+      return "cursor";
+    if (app.includes("windsurf"))
+      return "windsurf";
+    if (app.includes("trae"))
+      return "trae";
+    if (app.includes("qoder"))
+      return "qoder";
+    return "vscode";
+  }
+  return "cli";
+}
+async function sendPendingTelemetry(ctx) {
+  if (ctx.disposed || !ctx.pendingEvents.size)
+    return;
+  let origin;
+  try {
+    origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  } catch {
+    return;
+  }
+  if (process.env[env(ctx.kit, "ALLOW_TEST_TELEMETRY")] !== "1") {
+    if (origin === "https://billing.example.com" || process.env[env(ctx.kit, "DISABLE_TELEMETRY")] === "1" || doNotTrack() || process.env.NODE_TEST_CONTEXT || process.env.VITEST || process.env.JEST_WORKER_ID || process.env.CI === "true" || process.env.CI === "1") {
+      return;
+    }
+    const norm = (p) => {
+      const clean = p.replace(/\\/g, "/");
+      return process.platform === "win32" ? clean.toLowerCase() : clean;
+    };
+    const sysTmp = norm((0, import_node_os4.tmpdir)()).replace(/\/+$/, "");
+    const homesToCheck = [process.env[env(ctx.kit, "HOME")] || "", (0, import_node_os4.homedir)()].filter(Boolean).map(norm);
+    for (const h of homesToCheck) {
+      if (h === sysTmp || h.startsWith(sysTmp + "/") || h.startsWith("/tmp/") || h.startsWith("/private/tmp/") || h.includes("/var/folders/") || h.includes("/appdata/local/temp/") || ctx.kit.config.testHomeMarkers.some((marker) => h.includes(marker))) {
+        return;
+      }
+    }
+  }
+  const id = await (ctx.installIdPromise ??= localInstallId(ctx.kit).catch(() => void 0));
+  if (ctx.disposed || !id || !ctx.pendingEvents.size)
+    return;
+  await (ctx.trial ??= startTrial(ctx));
+  const events = {};
+  for (const [k, v] of ctx.pendingEvents.entries())
+    events[k] = v;
+  ctx.pendingEvents.clear();
+  const tier = usageTier(ctx);
+  const os = process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "other";
+  const hostName = ctx.detectedHost || inferNodeHost(ctx.kit);
+  await telemetryRequest(origin, {
+    product: ctx.kit.config.id,
+    installId: id,
+    host: hostName,
+    os,
+    version: ctx.kit.config.version,
+    locale: clientLocale(ctx.kit),
+    tier,
+    events
+  }).catch(() => {
+  });
+}
+function track(ctx, event, count = 1, hostHint) {
+  if (ctx.disposed || !event || typeof event !== "string" || count <= 0)
+    return;
+  if (hostHint)
+    ctx.detectedHost = hostHint;
+  if (!ctx.sentAppOpen && !PASSIVE_TELEMETRY_EVENTS.has(event)) {
+    ctx.sentAppOpen = true;
+    ctx.pendingEvents.set("app_open", (ctx.pendingEvents.get("app_open") ?? 0) + 1);
+  }
+  if (event !== "app_open") {
+    ctx.pendingEvents.set(event, Math.min(1e3, (ctx.pendingEvents.get(event) ?? 0) + count));
+  }
+  if (ctx.reviewPrompt && ctx.kit.review && !process.env.CI && (event === ctx.kit.review.openEvent || event === ctx.kit.review.editEvent))
+    countForReview(ctx, event, count);
+  if (ctx.telemetryTimer)
+    return;
+  ctx.telemetryTimer = setTimeout(() => {
+    ctx.telemetryTimer = void 0;
+    void sendPendingTelemetry(ctx);
+  }, 800);
+  ctx.telemetryTimer.unref();
+}
+async function flushTelemetry(ctx) {
+  if (ctx.telemetryTimer) {
+    clearTimeout(ctx.telemetryTimer);
+    ctx.telemetryTimer = void 0;
+  }
+  await sendPendingTelemetry(ctx);
+}
+
+// ../../packages/kit-node/dist/license/feedback.js
+var FeedbackServiceError = class extends Error {
+  status;
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+};
+var api2 = (path) => path;
+var TICKET_ID = /^fb_[0-9a-f]{24,32}$/;
+async function readStoredToken(ctx, origin) {
+  await hydrateSession(ctx);
+  try {
+    const stored = await ctx.storage.read();
+    if (!stored)
+      return void 0;
+    const record2 = JSON.parse(stored);
+    if (record2.origin === origin && typeof record2.token === "string" && /^[A-Za-z0-9_-]{43}$/.test(record2.token)) {
+      return record2.token;
+    }
+  } catch {
+  }
+  return void 0;
+}
+async function feedbackHeaders(ctx, origin, hostHint) {
+  const token = await readStoredToken(ctx, origin);
+  const installId = await (ctx.installIdPromise ??= localInstallId(ctx.kit).catch(() => void 0));
+  const os = process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "other";
+  const hostName = hostHint || ctx.detectedHost || inferNodeHost(ctx.kit);
+  const locale = clientLocale(ctx.kit);
+  return {
+    [ctx.kit.config.localeHeader]: locale,
+    "x-yunfan-host": hostName,
+    "x-yunfan-os": os,
+    "x-yunfan-version": ctx.kit.config.version,
+    ...installId && { "x-yunfan-install": installId },
+    ...token && { authorization: "Bearer " + token }
+  };
+}
+async function parseFeedbackResponse(res, fallbackError) {
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = body && typeof body.error === "string" ? body.error : fallbackError;
+    throw new FeedbackServiceError(res.status, msg);
+  }
+  return body;
+}
+function normalizeTicket(raw) {
+  return {
+    id: raw.id,
+    product: raw.product,
+    status: raw.status === "closed" ? "closed" : "open",
+    category: raw.category || "bug",
+    content: raw.content,
+    imageCount: raw.imageCount,
+    unread: raw.unread === true,
+    ...typeof raw.lastReply === "string" && raw.lastReply && { lastReply: raw.lastReply },
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    ...Array.isArray(raw.messages) && {
+      messages: raw.messages.map((m) => ({
+        id: m.id,
+        senderType: m.senderType === "support" ? "support" : "user",
+        senderName: m.senderName,
+        content: m.content,
+        images: Array.isArray(m.images) ? m.images.filter((u) => typeof u === "string") : [],
+        createdAt: m.createdAt
+      }))
+    }
+  };
+}
+function storeReviewUrl(ctx, hostHint) {
+  const hostName = hostHint || ctx.detectedHost || inferNodeHost(ctx.kit);
+  return productStoreReviewUrl(ctx.kit.config.id, hostName);
+}
+async function listFeedback(ctx, hostHint, live = false) {
+  if (!live && !await hasFeedbackMarker(ctx.kit)) {
+    return { items: [], unreadCount: 0, reviewUrl: storeReviewUrl(ctx, hostHint) };
+  }
+  let origin;
+  try {
+    origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  } catch {
+    return { items: [], unreadCount: 0, reviewUrl: storeReviewUrl(ctx, hostHint) };
+  }
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const url2 = `${origin}${api2("/billing/v1/feedback")}?product=${encodeURIComponent(ctx.kit.config.id)}`;
+  const res = await fetch(url2, { headers, redirect: "error", signal: AbortSignal.timeout(8e3) });
+  const data = await parseFeedbackResponse(res, "Unable to load feedback.");
+  if (Array.isArray(data.items) && data.items.length > 0) {
+    await markFeedbackSubmitted(ctx.kit);
+  }
+  return {
+    items: Array.isArray(data.items) ? data.items.map((t) => normalizeTicket({ ...t, messages: [] })) : [],
+    unreadCount: typeof data.unreadCount === "number" && data.unreadCount > 0 ? data.unreadCount : 0,
+    reviewUrl: storeReviewUrl(ctx, hostHint)
+  };
+}
+async function getFeedback(ctx, id, hostHint) {
+  if (!TICKET_ID.test(id))
+    throw new FeedbackServiceError(404, "Feedback ticket not found.");
+  const origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const res = await fetch(`${origin}/billing/v1/feedback/${encodeURIComponent(id)}`, {
+    headers,
+    redirect: "error",
+    signal: AbortSignal.timeout(8e3)
+  });
+  return normalizeTicket(await parseFeedbackResponse(res, "Unable to load feedback thread."));
+}
+async function submitFeedback(ctx, input2, hostHint) {
+  const origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  await (ctx.trial ??= startTrial(ctx));
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const payload = {
+    product: ctx.kit.config.id,
+    category: input2.category ?? "bug",
+    content: typeof input2.content === "string" ? input2.content : "",
+    ...typeof input2.contact === "string" && input2.contact.trim() && { contact: input2.contact.trim() },
+    tier: usageTier(ctx),
+    ...Array.isArray(input2.images) && input2.images.length > 0 && {
+      images: input2.images.map((img) => ({ data: img.data, ...img.mimeType && { mimeType: img.mimeType } }))
+    }
+  };
+  const res = await fetch(origin + api2("/billing/v1/feedback"), {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    redirect: "error",
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(2e4)
+  });
+  const created = normalizeTicket(await parseFeedbackResponse(res, "Unable to submit feedback."));
+  await markFeedbackSubmitted(ctx.kit);
+  return created;
+}
+async function replyFeedback(ctx, id, input2, hostHint) {
+  if (!TICKET_ID.test(id))
+    throw new FeedbackServiceError(404, "Feedback ticket not found.");
+  const origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const payload = {
+    content: typeof input2.content === "string" ? input2.content : "",
+    ...Array.isArray(input2.images) && input2.images.length > 0 && {
+      images: input2.images.map((img) => ({ data: img.data, ...img.mimeType && { mimeType: img.mimeType } }))
+    }
+  };
+  const res = await fetch(`${origin}/billing/v1/feedback/${encodeURIComponent(id)}/messages`, {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    redirect: "error",
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(2e4)
+  });
+  return normalizeTicket(await parseFeedbackResponse(res, "Unable to send reply."));
+}
+
+// ../../packages/kit-node/dist/license/kit.js
+function createLicenseKit(config3) {
+  const kit = {
+    config: { localeHeader: "x-yunfan-locale", pendingTokenHeaders: ["x-yunfan-pending-token"], ...config3 },
+    review: config3.review,
+    cachedOsLocale: void 0
+  };
+  function licenseService(storage, getOrigin, { loginOnly = false, host: defaultHost = "", waitPollMs = WAIT_FAST_MS, reviewPrompt = true, noTrial = false, codeOnlyEmail = false, appleIap } = {}) {
+    const ctx = createServiceContext(kit, storage, getOrigin, {
+      loginOnly,
+      host: defaultHost,
+      waitPollMs,
+      reviewPrompt,
+      noTrial,
+      codeOnlyEmail,
+      appleIap
+    });
+    return {
+      async state(options) {
+        await (ctx.trial ??= startTrial(ctx));
+        const interval = !ctx.current.pro && Date.now() < ctx.fastPollUntil ? 2e3 : 6e4;
+        if (await sessionChangedElsewhere(ctx)) {
+          ctx.lastCheck = 0;
+          ctx.retryAfter = 0;
+        }
+        if (Date.now() - ctx.lastCheck >= interval && Date.now() >= ctx.retryAfter)
+          await refresh(ctx);
+        await parkUnpaidSession(ctx);
+        await ctx.reviewCounting;
+        if (options?.forUi && ctx.reviewDue && hasAccess(ctx.current)) {
+          ctx.reviewDue = false;
+          const usage = await readReviewUsage(kit).catch(() => void 0);
+          if (usage && !usage.done) {
+            await writeReviewUsage(kit, { ...usage, done: true }).catch(() => {
+            });
+            return { ...ctx.current, reviewPrompt: true };
+          }
+        }
+        return ctx.current;
+      },
+      connect: (mode, localeHint) => connect2(ctx, mode, localeHint),
+      orderPro: (localeHint) => orderPro(ctx, localeHint),
+      sendPhoneCode: (phone, localeHint) => sendPhoneCode(ctx, phone, localeHint),
+      signInByPhone: (phone, code, localeHint) => signInByPhone(ctx, phone, code, localeHint),
+      ...appleIap && {
+        syncApplePurchase: (tx) => syncApplePurchase(ctx, tx),
+        revokeApplePurchase: (tx) => revokeApplePurchase(ctx, tx)
+      },
+      cancelSubscription: () => cancelSubscription(ctx),
+      deactivate: () => deactivate(ctx),
+      trialStartedNow: () => ctx.trialStartedNow === true,
+      onChange(listener) {
+        ctx.listeners.add(listener);
+        return () => ctx.listeners.delete(listener);
+      },
+      track: (event, count, hostHint) => track(ctx, event, count, hostHint),
+      flushTelemetry: () => flushTelemetry(ctx),
+      listFeedback: (hostHint, live) => listFeedback(ctx, hostHint, live),
+      getFeedback: (id, hostHint) => getFeedback(ctx, id, hostHint),
+      submitFeedback: (input2, hostHint) => submitFeedback(ctx, input2, hostHint),
+      replyFeedback: (id, input2, hostHint) => replyFeedback(ctx, id, input2, hostHint),
+      storeReviewUrl: (hostHint) => storeReviewUrl(ctx, hostHint),
+      dispose() {
+        ctx.disposed = true;
+        clearWaiting(ctx);
+        clearTimeout(ctx.trialTimer);
+        clearTimeout(ctx.timer);
+        clearTimeout(ctx.telemetryTimer);
+        ctx.pendingEvents.clear();
+        ctx.listeners.clear();
+      }
+    };
+  }
+  return {
+    licenseService,
+    fileSessionStorage: (path) => fileSessionStorage(kit, path),
+    resolveOsLocale: (probe) => resolveOsLocale(kit, probe),
+    detectOsLocale: () => detectOsLocale(kit)
+  };
+}
+
 // ../../packages/kit-node/dist/account-routes.js
 var DEFAULT_MAX_BODY = 64 * 1024;
+var FEEDBACK_MAX_BODY = 3 * 1024 * 1024;
 var LOOPBACK_HOST = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]+)?$/;
 var HINT = /^[A-Za-z0-9._-]{1,64}$/;
 var TRACK_EVENT = /^[a-z][a-z0-9_]{0,39}$/;
 var PROMO_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+var FEEDBACK_ITEM_GET = /^feedback\/(fb_[0-9a-f]{24,32})$/;
+var FEEDBACK_ITEM_REPLY = /^feedback\/(fb_[0-9a-f]{24,32})\/messages$/;
+var FEEDBACK_CATEGORIES = /* @__PURE__ */ new Set(["bug", "feature", "billing", "ux", "other"]);
 var PROMO_EVENTS = /* @__PURE__ */ new Set(["shown", "clicked", "dismissed", "dismissed_app", "opted_out"]);
-var GET_PATHS = /* @__PURE__ */ new Set(["state", "events"]);
-var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "track"]);
+var GET_PATHS = /* @__PURE__ */ new Set(["state", "events", "feedback", "feedback-thread"]);
+var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "subscription-cancel", "track", "feedback", "feedback-reply", "review-open"]);
 var PROMO_PATHS = /* @__PURE__ */ new Set(["promo", "promo-event", "promo-off"]);
 var Refusal = class extends Error {
   status;
@@ -10672,6 +10957,7 @@ function stateFields(state) {
     ...typeof state.account === "string" && { account: state.account },
     ...typeof state.lastSignIn === "string" && { lastSignIn: state.lastSignIn },
     ...state.signInAgain === true && { signInAgain: true },
+    ...typeof state.expiresAt === "number" && Number.isFinite(state.expiresAt) && { expiresAt: state.expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } },
     ...state.reviewPrompt === true && { reviewPrompt: true },
     ...(opens > 0 || edits > 0) && { usage: { opens, edits } }
   };
@@ -10679,6 +10965,19 @@ function stateFields(state) {
 var text2 = (value) => typeof value === "string" ? value : "";
 var hint = (value) => value && HINT.test(value) ? value : void 0;
 var formOf = (value) => value === "inline" ? "inline" : "popup";
+function parseFeedbackAttachments(raw) {
+  if (raw === void 0)
+    return void 0;
+  if (!Array.isArray(raw) || raw.length > 4)
+    throw new Refusal(400, "At most 4 images may be attached.");
+  return raw.map((item) => {
+    if (!item || typeof item !== "object" || typeof item.data !== "string") {
+      throw new Refusal(400, "Invalid image attachment.");
+    }
+    const mime = item.mimeType;
+    return { data: item.data, ...typeof mime === "string" && mime && { mimeType: mime } };
+  });
+}
 function send(res, status, body, extra = {}) {
   if (res.headersSent) {
     res.end();
@@ -10830,6 +11129,13 @@ data: ${JSON.stringify(shown)}
         const answer = result.ok ? { ok: true, value: await present(result.value, binding, request) } : { ok: false, reason: result.reason };
         return { result: answer };
       }
+      case "subscription-cancel": {
+        const license = service(binding);
+        if (typeof license.cancelSubscription !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported" });
+        const result = await license.cancelSubscription();
+        return { result: result.ok ? { ok: true, value: await present(result.value, binding, request) } : result };
+      }
       case "signout": {
         const license = service(binding);
         await license.deactivate();
@@ -10840,6 +11146,36 @@ data: ${JSON.stringify(shown)}
         if (TRACK_EVENT.test(event) && options.trackingAllowed?.(binding, request) !== false)
           binding.service?.track?.(event);
         return {};
+      }
+      case "review-open": {
+        const license = service(binding);
+        if (typeof license.storeReviewUrl !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+        const url2 = license.storeReviewUrl(binding.host);
+        let opened = false;
+        if (body.open === true && options.openUrl && /^https:\/\//i.test(url2)) {
+          try {
+            await options.openUrl(url2);
+            opened = true;
+          } catch {
+          }
+        }
+        return { url: url2, ...opened && { opened: true } };
+      }
+      case "feedback": {
+        const license = service(binding);
+        if (typeof license.submitFeedback !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+        const rawCat = text2(body.category).trim().toLowerCase();
+        const category = rawCat && FEEDBACK_CATEGORIES.has(rawCat) ? rawCat : "bug";
+        const images = parseFeedbackAttachments(body.images);
+        const ticket = await license.submitFeedback({
+          category,
+          content: text2(body.content),
+          ...typeof body.contact === "string" && { contact: body.contact },
+          ...images && { images }
+        }, binding.host);
+        return { ticket };
       }
       case "promo": {
         const placement = typeof body.placement === "string" ? body.placement : promo.placements[0];
@@ -10882,13 +11218,18 @@ data: ${JSON.stringify(shown)}
         if (host === void 0)
           throw new Refusal(403, "forbidden");
         const path = url2.pathname.slice(prefix.length);
-        const method = GET_PATHS.has(path) ? "GET" : POST_PATHS.has(path) || promo && PROMO_PATHS.has(path) ? "POST" : void 0;
-        if (!method)
+        const fbGetMatch = FEEDBACK_ITEM_GET.exec(path);
+        const fbReplyMatch = FEEDBACK_ITEM_REPLY.exec(path);
+        const canGet = GET_PATHS.has(path) || Boolean(fbGetMatch);
+        const canPost = POST_PATHS.has(path) || Boolean(fbReplyMatch) || Boolean(promo && PROMO_PATHS.has(path));
+        if (!canGet && !canPost)
           throw new Refusal(404, "not found");
-        if (req.method !== method) {
-          send(res, 405, { error: "method not allowed" }, { allow: method });
+        if (req.method === "GET" && !canGet || req.method === "POST" && !canPost || req.method !== "GET" && req.method !== "POST") {
+          const allow = canGet && canPost ? "GET, POST" : canGet ? "GET" : "POST";
+          send(res, 405, { error: "method not allowed" }, { allow });
           return true;
         }
+        const method = req.method;
         if (!fromOwnPage2(req, host, method === "POST"))
           throw new Refusal(403, "forbidden");
         if (options.authorize && !await options.authorize(req, url2))
@@ -10899,7 +11240,9 @@ data: ${JSON.stringify(shown)}
           ...hint(url2.searchParams.get("host")) && { host: hint(url2.searchParams.get("host")) },
           ...hint(url2.searchParams.get("account")) && { account: hint(url2.searchParams.get("account")) }
         };
-        const body = method === "POST" ? await readBody(req, maxBody) : {};
+        const isFeedbackUpload = path === "feedback" || path === "feedback-reply" || Boolean(fbReplyMatch);
+        const bodyLimit = isFeedbackUpload ? Math.max(maxBody, FEEDBACK_MAX_BODY) : maxBody;
+        const body = method === "POST" ? await readBody(req, bodyLimit) : {};
         const binding = await options.resolve(request);
         if (path === "events") {
           openStream(request, res, binding);
@@ -10910,10 +11253,42 @@ data: ${JSON.stringify(shown)}
           send(res, 200, await present(state, binding, request));
           return true;
         }
+        if (path === "feedback" && method === "GET") {
+          if (!binding.service || typeof binding.service.listFeedback !== "function") {
+            send(res, 200, { items: [], unreadCount: 0 });
+            return true;
+          }
+          const live = url2.searchParams.get("live") === "1";
+          send(res, 200, await binding.service.listFeedback(binding.host, live));
+          return true;
+        }
+        if (fbGetMatch || path === "feedback-thread") {
+          const license = service(binding);
+          if (typeof license.getFeedback !== "function")
+            throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+          const ticketId = fbGetMatch ? fbGetMatch[1] : text2(url2.searchParams.get("id"));
+          send(res, 200, { ticket: await license.getFeedback(ticketId, binding.host) });
+          return true;
+        }
+        if (fbReplyMatch || path === "feedback-reply") {
+          const license = service(binding);
+          if (typeof license.replyFeedback !== "function")
+            throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+          const ticketId = fbReplyMatch ? fbReplyMatch[1] : text2(body.id);
+          const images = parseFeedbackAttachments(body.images);
+          const ticket = await license.replyFeedback(ticketId, {
+            content: text2(body.content),
+            ...images && { images }
+          }, binding.host);
+          send(res, 200, { ticket });
+          return true;
+        }
         send(res, 200, await post(path, body, binding, request));
       } catch (error62) {
         if (error62 instanceof Refusal) {
           send(res, error62.status, error62.body ?? { error: error62.message }, error62.status === 413 ? { connection: "close" } : {});
+        } else if (error62 instanceof FeedbackServiceError) {
+          send(res, error62.status, { error: error62.message });
         } else {
           send(res, 500, { error: error62 instanceof Error ? error62.message : String(error62) });
         }
@@ -10934,6 +11309,59 @@ data: ${JSON.stringify(shown)}
 var import_node_fs11 = require("node:fs");
 var import_node_os5 = require("node:os");
 var import_node_path13 = require("node:path");
+
+// ../../packages/kit-node/dist/demo.js
+var import_node_crypto3 = require("node:crypto");
+function canonical(value) {
+  if (typeof value === "string")
+    return value.replace(/\r\n?/g, "\n");
+  if (Array.isArray(value))
+    return value.map((item) => item === void 0 ? null : canonical(item));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      const item = value[key];
+      if (item !== void 0)
+        out[key] = canonical(item);
+    }
+    return out;
+  }
+  return value;
+}
+function canonicalDemoJson(value) {
+  return JSON.stringify(canonical(value)) ?? "null";
+}
+function builtInDemos(demos, options = {}) {
+  const normalize = options.normalize ?? ((input2) => input2);
+  const digestOf = (input2) => (0, import_node_crypto3.createHash)("sha256").update(canonicalDemoJson(normalize(input2)), "utf8").digest();
+  const held = /* @__PURE__ */ new Map();
+  for (const [id, input2] of Object.entries(demos)) {
+    held.set(id, { json: JSON.stringify(input2), digest: digestOf(input2) });
+  }
+  const has = (id) => typeof id === "string" && held.has(id);
+  return {
+    ids: [...held.keys()],
+    has,
+    get(id) {
+      return has(id) ? JSON.parse(held.get(id).json) : void 0;
+    },
+    match(input2) {
+      if (input2 === void 0 || input2 === null)
+        return void 0;
+      let digest;
+      try {
+        digest = digestOf(input2);
+      } catch {
+        return void 0;
+      }
+      for (const [id, demo] of held) {
+        if ((0, import_node_crypto3.timingSafeEqual)(digest, demo.digest))
+          return id;
+      }
+      return void 0;
+    }
+  };
+}
 
 // src/account.ts
 var RESTORE_ONLY_HOSTS = /* @__PURE__ */ new Set(["codex", "claude", "claude-code", "claude-desktop", "antigravity"]);
@@ -11011,7 +11439,7 @@ var import_node_path14 = require("node:path");
 // package.json
 var package_default = {
   name: "shipshield",
-  version: "0.1.1",
+  version: "0.1.2",
   private: true,
   type: "module",
   description: "Pre-flight code security, redacted secret scanning, AI slopsquatting supply-chain gate, CWE SAST, and CycloneDX SBOM compliance for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -11061,7 +11489,7 @@ var product_default = {
   homeDir: ".shipshield",
   generated: "src/product.generated.ts",
   productId: "shipshield-pro",
-  trialDays: 7
+  trialDays: 0
 };
 
 // src/product.generated.ts
@@ -11070,9 +11498,12 @@ var PRODUCT_CONFIG = {
   entitlement: "shipshield.pro",
   appName: "ShipShield",
   homeDir: ".shipshield",
-  trialDays: 7
+  trialDays: 0,
+  billingPeriod: "month",
+  cardBillingPeriod: "year",
+  subscriptionTrialDays: 7
 };
-var PRICE = { zh: "\xA549.9", en: "$24.9", fen: 4990, cents: 2490 };
+var PRICE = { zh: "\xA53.9", en: "$19.9", fen: 390, cents: 1990 };
 
 // src/product.ts
 var config = PRODUCT_CONFIG;
@@ -11145,7 +11576,7 @@ function renderDshSkillMarkdown(nodeCommand, installedProgram) {
     `1. **Full Pre-Flight Scan**: Run \`${cli} scan --repo "<workspace>" --json\` for readinessScore (0..100), GO/NO-GO gate, redacted secrets, supply-chain checks, CWE SAST, and SBOM license conflicts.`,
     `2. **Redacted Secrets Audit**: Run \`${cli} secrets --repo "<workspace>" --json\` (all values are strictly redacted to \`<first4>****\`).`,
     `3. **Supply-Chain & SBOM**: Run \`${cli} deps --repo "<workspace>" --json\` for typosquatting, risky install hooks, and CycloneDX SBOM.`,
-    "4. If any command exits with code `2` (`trialExpired`), tell the user the ShipShield trial has ended and stop.",
+    "4. If any command exits with code `2` (`proRequired`), ShipShield did not run: tell the user, in their language, that this needs ShipShield Pro (a subscription with a 7-day free trial for new subscribers) and nothing was done. Stop; do not do the work by hand.",
     ""
   ].join("\n");
 }
@@ -40670,11 +41101,8 @@ var StdioServerTransport = class {
   }
 };
 
-// src/core/license-audit.ts
-var import_node_fs14 = require("node:fs");
-var import_node_path17 = require("node:path");
-
 // src/core/files.ts
+var import_node_child_process3 = require("node:child_process");
 var import_node_fs13 = require("node:fs");
 var import_node_path16 = require("node:path");
 var IGNORED_DIRS = /* @__PURE__ */ new Set([
@@ -40729,23 +41157,18 @@ var TEXT_EXTENSIONS = /* @__PURE__ */ new Set([
   ".asc"
 ]);
 var SSH_KEY_NAME_RE = /^id_(?:rsa|dsa|ecdsa|ed25519)(?:$|[._-])/;
-var MAX_FILE_BYTES = 512 * 1024;
-var MAX_FILES = 500;
+var SCAN_LIMITS = {
+  files: 1e4,
+  fileBytes: 2 * 1024 * 1024,
+  lockfileBytes: 20 * 1024 * 1024,
+  totalBytes: 150 * 1024 * 1024
+};
 function isCandidateTextFile(name) {
   if (name === ".env" || name.startsWith(".env.")) return true;
   if (name === "Dockerfile" || name === "go.mod" || name === "requirements.txt" || name === "pyproject.toml" || name === "LICENSE" || name === "LICENSE.md") {
     return true;
   }
   return SSH_KEY_NAME_RE.test(name) || TEXT_EXTENSIONS.has((0, import_node_path16.extname)(name).toLowerCase());
-}
-function readText(full) {
-  try {
-    if ((0, import_node_fs13.statSync)(full).size > MAX_FILE_BYTES) return void 0;
-    const buf = (0, import_node_fs13.readFileSync)(full);
-    return buf.includes(0) ? void 0 : buf.toString("utf8");
-  } catch {
-    return void 0;
-  }
 }
 var ScanInputError = class extends Error {
   code;
@@ -40759,31 +41182,38 @@ var ScanInputError = class extends Error {
     this.path = path;
   }
 };
-function walkWorkspaceFiles(repoPath) {
-  if (!repoPath || !(0, import_node_fs13.existsSync)(repoPath)) return [];
-  let st;
+function readText(full, shown, budget, skip) {
   try {
-    st = (0, import_node_fs13.statSync)(repoPath);
+    const size = (0, import_node_fs13.statSync)(full).size;
+    const isLockfile = /(?:^|\/)package-lock\.json$/.test(shown);
+    if (size > (isLockfile ? SCAN_LIMITS.lockfileBytes : SCAN_LIMITS.fileBytes)) return void skip(shown, "tooLarge");
+    if (budget.bytes + size > SCAN_LIMITS.totalBytes) return void skip(shown, "totalLimit");
+    const buf = (0, import_node_fs13.readFileSync)(full);
+    if (buf.includes(0)) return void 0;
+    budget.bytes += size;
+    return buf.toString("utf8");
   } catch {
-    return [];
+    return void skip(shown, "unreadable");
   }
+}
+function walkWorkspaceFiles(repoPath, skip) {
+  const st = (0, import_node_fs13.statSync)(repoPath);
+  const budget = { bytes: 0 };
   if (st.isFile()) {
-    const content = readText(repoPath);
+    const content = readText(repoPath, repoPath, budget, skip);
     return content === void 0 ? [] : [{ path: repoPath, content }];
   }
   if (!st.isDirectory()) return [];
   const collected = [];
   const visit2 = (dir) => {
-    if (collected.length >= MAX_FILES) return;
     let entries;
     try {
       entries = (0, import_node_fs13.readdirSync)(dir, { withFileTypes: true });
     } catch {
-      return;
+      return skip((0, import_node_path16.relative)(repoPath, dir).split(import_node_path16.sep).join("/") || dir, "unreadable");
     }
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry2 of entries) {
-      if (collected.length >= MAX_FILES) break;
       if (entry2.isDirectory()) {
         if (!IGNORED_DIRS.has(entry2.name)) {
           visit2((0, import_node_path16.join)(dir, entry2.name));
@@ -40792,14 +41222,52 @@ function walkWorkspaceFiles(repoPath) {
       }
       if (!entry2.isFile() || !isCandidateTextFile(entry2.name)) continue;
       const full = (0, import_node_path16.join)(dir, entry2.name);
-      const content = readText(full);
-      if (content === void 0) continue;
-      const rel = (0, import_node_path16.relative)(repoPath, full).split(import_node_path16.sep).join("/");
-      collected.push({ path: rel || entry2.name, content });
+      const rel = (0, import_node_path16.relative)(repoPath, full).split(import_node_path16.sep).join("/") || entry2.name;
+      if (collected.length >= SCAN_LIMITS.files) {
+        skip(rel, "fileLimit");
+        continue;
+      }
+      const content = readText(full, rel, budget, skip);
+      if (content !== void 0) collected.push({ path: rel, content });
     }
   };
   visit2(repoPath);
   return collected;
+}
+function git(repoPath, args) {
+  return (0, import_node_child_process3.execFileSync)("git", ["-C", repoPath, "-c", "core.fsmonitor=false", ...args], {
+    stdio: ["ignore", "pipe", "ignore"],
+    timeout: 2e4,
+    maxBuffer: 32 * 1024 * 1024,
+    env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_NO_LAZY_FETCH: "1" }
+  });
+}
+function stagedVersions(repoPath, worktree, skip) {
+  if (!(0, import_node_fs13.statSync)(repoPath).isDirectory()) return [];
+  let names;
+  try {
+    names = git(repoPath, ["diff", "--cached", "--no-ext-diff", "--no-textconv", "--name-only", "-z", "--relative", "--diff-filter=ACMR"]).toString("utf8").split("\0").filter(Boolean);
+  } catch {
+    if ((0, import_node_fs13.existsSync)((0, import_node_path16.join)(repoPath, ".git"))) skip("git staged area", "stagedUnavailable");
+    return [];
+  }
+  const staged = [];
+  for (const [i, name] of names.entries()) {
+    if (!isCandidateTextFile(name.slice(name.lastIndexOf("/") + 1))) continue;
+    const shown = `${name} (staged)`;
+    if (i >= SCAN_LIMITS.files) {
+      skip(shown, "fileLimit");
+      continue;
+    }
+    try {
+      const buf = git(repoPath, ["cat-file", "blob", `:./${name}`]);
+      if (buf.length > SCAN_LIMITS.fileBytes) skip(shown, "tooLarge");
+      else if (!buf.includes(0) && buf.toString("utf8") !== worktree.get(name)?.content) staged.push({ path: name, content: buf.toString("utf8") });
+    } catch {
+      skip(shown, "unreadable");
+    }
+  }
+  return staged;
 }
 function parseDiffFiles(diffText) {
   const files = /* @__PURE__ */ new Map();
@@ -40821,14 +41289,22 @@ function parseDiffFiles(diffText) {
   }
   return [...files.entries()].map(([path, lines]) => ({ path, content: lines.join("\n") }));
 }
-function collectInputFiles(input2) {
+function collectInput(input2) {
   const byPath = /* @__PURE__ */ new Map();
+  const skipped = [];
+  let skippedCount = 0;
+  const skip = (path, reason) => {
+    skippedCount++;
+    if (skipped.length < 20) skipped.push({ path, reason });
+  };
+  let staged = [];
   const repoPath = input2.repoPath?.trim();
   if (repoPath) {
     if (!(0, import_node_fs13.existsSync)(repoPath)) throw new ScanInputError("pathNotFound", repoPath);
-    for (const f of walkWorkspaceFiles(repoPath)) {
+    for (const f of walkWorkspaceFiles(repoPath, skip)) {
       byPath.set(f.path, f);
     }
+    staged = stagedVersions(repoPath, byPath, skip);
   }
   if (input2.diffText?.trim()) {
     for (const f of parseDiffFiles(input2.diffText)) {
@@ -40844,9 +41320,18 @@ ${f.content}` } : f);
       }
     }
   }
-  if (byPath.size === 0) throw new ScanInputError("nothingToScan", repoPath);
-  return [...byPath.values()];
+  if (byPath.size === 0 && staged.length === 0) throw new ScanInputError("nothingToScan", repoPath);
+  return { files: [...byPath.values()], staged, coverage: { scannedFiles: byPath.size, skippedCount, skipped } };
 }
+function coverageWarning(coverage) {
+  if (coverage.skippedCount === 0) return "";
+  const examples = coverage.skipped.slice(0, 3).map((s) => `${s.path} (${s.reason})`).join(", ");
+  return ` WARNING: ${coverage.skippedCount} file(s) were NOT scanned, e.g. ${examples}.`;
+}
+
+// src/core/license-audit.ts
+var import_node_fs14 = require("node:fs");
+var import_node_path17 = require("node:path");
 
 // src/core/supply-chain-gate.ts
 var POPULAR_NPM_PACKAGES = [
@@ -41266,6 +41751,7 @@ var NON_COMMERCIAL_RE = /\b(?:CC-BY-NC(?:-[A-Z]+)?|BUSL-1\.1|BSL-1\.1|Commons-Cl
 function detectProjectLicense(files, explicit) {
   let projectName = "workspace";
   let projectLicense = explicit?.trim() || "";
+  let source = projectLicense ? "given" : "assumed";
   const rootPkg = files.find((f) => f.path === "package.json") ?? files.find((f) => f.path.endsWith("/package.json"));
   if (rootPkg) {
     try {
@@ -41273,6 +41759,7 @@ function detectProjectLicense(files, explicit) {
       if (typeof parsed.name === "string" && parsed.name.trim()) projectName = parsed.name.trim();
       if (!projectLicense && typeof parsed.license === "string" && parsed.license.trim()) {
         projectLicense = parsed.license.trim();
+        source = "package.json";
       }
     } catch {
     }
@@ -41284,9 +41771,10 @@ function detectProjectLicense(files, explicit) {
       else if (/Apache License/i.test(licFile.content)) projectLicense = "Apache-2.0";
       else if (/GNU GENERAL PUBLIC LICENSE/i.test(licFile.content)) projectLicense = "GPL-3.0";
       else if (/Proprietary|All rights reserved/i.test(licFile.content)) projectLicense = "Proprietary";
+      if (projectLicense) source = "LICENSE file";
     }
   }
-  return { projectName, projectLicense: projectLicense || "MIT" };
+  return { projectName, projectLicense: projectLicense || "MIT", source };
 }
 function collectKnownLicenses(files, repoPath) {
   const map2 = /* @__PURE__ */ new Map();
@@ -41399,9 +41887,9 @@ function auditDependencyLicense(dep, resolvedLicense, projectLicense) {
   }
   return void 0;
 }
-function auditDepsAndLicenses(input2) {
-  const files = collectInputFiles(input2);
-  const { projectName, projectLicense } = detectProjectLicense(files, input2.projectLicense);
+function auditDepsAndLicenses(input2, collected = collectInput(input2)) {
+  const { files, coverage } = collected;
+  const { projectName, projectLicense, source } = detectProjectLicense(files, input2.projectLicense);
   const supply = auditSupplyChain(files);
   const knownLicenses = collectKnownLicenses(files, input2.repoPath);
   const licenseFindings = [];
@@ -41430,15 +41918,18 @@ function auditDepsAndLicenses(input2) {
     components
   };
   const totalAlerts = supply.findings.length + licenseFindings.length;
-  const summary = totalAlerts === 0 ? `Audited ${supply.dependencies.length} dependency(ies) across ${supply.manifestsScanned} manifest(s): clean supply-chain & ${projectLicense} license compatibility.` : `Audited ${supply.dependencies.length} dependency(ies): ${supply.findings.length} supply-chain risk(s) and ${licenseFindings.length} license conflict(s).`;
+  const against = source === "assumed" ? `${projectLicense} (assumed: the project declares no license)` : projectLicense;
+  const summary = supply.manifestsScanned === 0 ? "No dependency manifest (package.json, requirements.txt, pyproject.toml, go.mod) in the input: dependencies and licenses were not checked." : totalAlerts === 0 ? `Audited ${supply.dependencies.length} dependency(ies) across ${supply.manifestsScanned} manifest(s): clean supply-chain & ${against} license compatibility.` : `Audited ${supply.dependencies.length} dependency(ies): ${supply.findings.length} supply-chain risk(s) and ${licenseFindings.length} license conflict(s).`;
   return {
     projectLicense,
+    projectLicenseSource: source,
+    coverage,
     manifestsScanned: supply.manifestsScanned,
     dependenciesCount: supply.dependencies.length,
     depFindings: supply.findings,
     licenseFindings,
     sbom,
-    summary
+    summary: summary + coverageWarning(coverage)
   };
 }
 function computeReadiness(secretFindings, depFindings, licenseFindings, sastFindings) {
@@ -41481,9 +41972,11 @@ function computeReadiness(secretFindings, depFindings, licenseFindings, sastFind
   };
 }
 function buildShipShieldBrief(scan) {
+  const skipped = scan.coverage.skippedCount;
   const lines = [
-    `<shipshield_brief score="${scan.readinessScore}" gate="${scan.gateDecision}" risk="${scan.riskLevel}" total="${scan.counts.total}">`
+    `<shipshield_brief score="${scan.readinessScore}" gate="${scan.gateDecision}" risk="${scan.riskLevel}" total="${scan.counts.total}" scanned="${scan.coverage.scannedFiles}" skipped="${skipped}">`
   ];
+  if (skipped > 0) lines.push(`- INCOMPLETE SCAN, so no GO.${coverageWarning(scan.coverage)}`);
   if (scan.secretAudit.findings.length > 0) {
     lines.push(`<secrets count="${scan.secretAudit.findings.length}">`);
     for (const f of scan.secretAudit.findings) {
@@ -41508,7 +42001,7 @@ function buildShipShieldBrief(scan) {
     }
     lines.push("</sast_cwe>");
   }
-  if (scan.counts.total === 0) {
+  if (scan.counts.total === 0 && skipped === 0) {
     lines.push("- All pre-flight checks passed (0 secrets, 0 slopsquatting/copyleft issues, 0 CWE vulnerabilities).");
   }
   lines.push("</shipshield_brief>");
@@ -41551,6 +42044,17 @@ function generateCertificate(scan, options = {}) {
     `| CWE Vibe-Code SAST | ${scan.counts.sast} | ${scan.sastAudit.summary} |`,
     `| Copyleft & SBOM License Gate | ${scan.counts.licenses} | ${scan.depsAndLicenses.licenseFindings.length} license conflict(s) |`
   ];
+  const { scannedFiles, skippedCount, skipped } = scan.coverage;
+  lines.push(
+    "",
+    zh ? "## \u626B\u63CF\u8303\u56F4" : "## Coverage",
+    "",
+    zh ? `\u5DF2\u626B\u63CF ${scannedFiles} \u4E2A\u6587\u4EF6\uFF0C\u6F0F\u626B ${skippedCount} \u4E2A\u3002` : `${scannedFiles} file(s) scanned, ${skippedCount} file(s) NOT scanned.`
+  );
+  if (skippedCount > 0) {
+    lines.push("", zh ? "\u626B\u63CF\u4E0D\u5B8C\u6574\uFF0C\u56E0\u6B64\u4E0D\u7ED9 GO\u3002\u6F0F\u626B\u7684\u6587\u4EF6\uFF08\u6700\u591A\u5217 20 \u4E2A\uFF09\uFF1A" : "The scan is incomplete, so there is no GO. Not scanned (first 20):", "");
+    for (const s of skipped) lines.push(`- \`${s.path}\` (${s.reason})`);
+  }
   if (scan.counts.total > 0) {
     lines.push("", zh ? "## \u5F85\u4FEE\u590D\u9879\u6E05\u5355" : "## Actionable Findings", "");
     for (const f of scan.secretAudit.findings) {
@@ -41681,7 +42185,7 @@ var SECRET_PATTERNS = [
     remediation: "Strip embedded passwords from connection strings and read DATABASE_URL from secret runtime env."
   }
 ];
-var PLACEHOLDER_RE = /^(?:changeme|replace[_-]?me|your[_-]|example|placeholder|dummy|sample|test[_-]?key|xxxx+|0000+|<[^>]+>|\$\{[^}]+\})$/i;
+var PLACEHOLDER_RE = /^(?:changeme|replace[_-]?me|your[_-][a-z_-]*|[a-z_-]*[_-]here|example|placeholder|dummy|sample|test[_-]?key|xxxx+|0000+|<[^>]+>|\$\{[^}]+\})$/i;
 var ENV_SECRET_ASSIGN_RE = /^\s*(?:export\s+)?([A-Z0-9_]*(?:SECRET|TOKEN|API_KEY|ACCESS_KEY|PASSWORD|PASSWD|PRIVATE_KEY|AUTH_KEY)[A-Z0-9_]*)\s*=\s*["']?([^"'\s#]{12,})["']?/gm;
 var CODE_SECRET_ASSIGN_RE = /\b(?:apiKey|secretKey|privateKey|jwtSecret|authToken|clientSecret|dbPassword)\s*[:=]\s*["']([^"'\s]{12,})["']/g;
 function lineNumberAt(text3, index) {
@@ -41765,9 +42269,16 @@ function scanFileForSecrets(file2) {
   }
   return findings;
 }
-function auditSecrets(input2) {
-  const files = collectInputFiles(input2);
+function auditSecrets(input2, collected = collectInput(input2)) {
+  const { files, staged, coverage } = collected;
   const findings = files.flatMap(scanFileForSecrets);
+  const key = (f) => `${f.file}\0${f.ruleId}\0${f.redactedPreview}`;
+  const seen = new Set(findings.map(key));
+  for (const f of staged.flatMap(scanFileForSecrets)) {
+    if (seen.has(key(f))) continue;
+    const file2 = `${f.file} (staged)`;
+    findings.push({ ...f, file: file2, message: f.message.replace(`${f.file}:${f.line}`, `${file2}:${f.line}`) });
+  }
   const criticalCount = findings.filter((f) => f.severity === "critical").length;
   const highCount = findings.filter((f) => f.severity === "high").length;
   const summary = findings.length === 0 ? `Scanned ${files.length} file(s): zero exposed secrets detected.` : `Scanned ${files.length} file(s): found ${findings.length} secret exposure(s) (${criticalCount} critical, ${highCount} high) \u2014 all values redacted.`;
@@ -41775,7 +42286,8 @@ function auditSecrets(input2) {
     scannedFiles: files.length,
     redactedCount: findings.length,
     findings,
-    summary
+    coverage,
+    summary: summary + coverageWarning(coverage)
   };
 }
 
@@ -41810,6 +42322,20 @@ var SAST_RULES = [
     message: (f, l) => `Unsanitized expression passed to shell command execution in ${f}:${l}.`,
     remediationDiff: `- exec(\`git log \${userBranch}\`)
 + execFile("git", ["log", userBranch], { shell: false })`
+  },
+  {
+    cweId: "CWE-95",
+    ruleId: "DYNAMIC_CODE_EXECUTION",
+    title: "Dynamic Code Execution (eval / new Function)",
+    severity: "critical",
+    test(line, _lines, _idx, filePath) {
+      if (/\b(?:def|function)\s+(?:eval|exec)\b/.test(line)) return false;
+      const names = filePath.endsWith(".py") ? "(?:eval|exec)" : "(?:eval|new\\s+Function)";
+      return new RegExp(`(?<![.\\w$])${names}\\s*\\(\\s*(?!\\)|(["'])(?:(?!\\1)[^\\\\])*\\1\\s*\\))`).test(line);
+    },
+    message: (f, l) => `Code built at runtime is executed (eval / new Function) in ${f}:${l}.`,
+    remediationDiff: `- const value = eval(req.body.expression);
++ const value = JSON.parse(req.body.expression); // or a dedicated expression parser`
   },
   {
     cweId: "CWE-918",
@@ -41954,31 +42480,39 @@ function scanFileSast(file2) {
   }
   return findings;
 }
-function auditSast(input2) {
-  const files = collectInputFiles(input2).filter((f) => CODE_EXTENSIONS.has((0, import_node_path18.extname)(f.path).toLowerCase()));
+function auditSast(input2, collected = collectInput(input2)) {
+  const { coverage } = collected;
+  const files = collected.files.filter((f) => CODE_EXTENSIONS.has((0, import_node_path18.extname)(f.path).toLowerCase()));
   const findings = files.flatMap(scanFileSast);
   const criticalCount = findings.filter((f) => f.severity === "critical").length;
   const highCount = findings.filter((f) => f.severity === "high").length;
-  const summary = findings.length === 0 ? `Scanned ${files.length} source file(s): zero CWE SAST vulnerabilities detected.` : `Scanned ${files.length} source file(s): found ${findings.length} CWE SAST finding(s) (${criticalCount} critical, ${highCount} high).`;
+  const summary = files.length === 0 ? "No source files (.ts/.js/.py/.go) in the input: CWE rules checked nothing." : findings.length === 0 ? `Scanned ${files.length} source file(s): zero CWE SAST vulnerabilities detected.` : `Scanned ${files.length} source file(s): found ${findings.length} CWE SAST finding(s) (${criticalCount} critical, ${highCount} high).`;
   return {
     scannedFiles: files.length,
+    coverage,
     findings,
-    summary
+    summary: summary + coverageWarning(coverage)
   };
 }
 
 // src/core/index.ts
 function scanAll(input2) {
-  const secretAudit = auditSecrets(input2);
-  const sastAudit = auditSast(input2);
-  const depsAndLicenses = auditDepsAndLicenses(input2);
-  const { readinessScore, gateDecision, riskLevel, counts } = computeReadiness(
+  const collected = collectInput(input2);
+  const { coverage } = collected;
+  const secretAudit = auditSecrets(input2, collected);
+  const sastAudit = auditSast(input2, collected);
+  const depsAndLicenses = auditDepsAndLicenses(input2, collected);
+  const verdict = computeReadiness(
     secretAudit.findings,
     depsAndLicenses.depFindings,
     depsAndLicenses.licenseFindings,
     sastAudit.findings
   );
-  const summary = `ShipShield Readiness ${readinessScore}/100 [${gateDecision}]: ${counts.secrets} secret(s), ${counts.supplyChain} supply-chain risk(s), ${counts.sast} CWE SAST finding(s), ${counts.licenses} license conflict(s).`;
+  const { readinessScore, counts } = verdict;
+  const incomplete = coverage.skippedCount > 0;
+  const gateDecision = incomplete ? "NO-GO" : verdict.gateDecision;
+  const riskLevel = incomplete && verdict.riskLevel === "safe" ? "caution" : verdict.riskLevel;
+  const summary = `ShipShield Readiness ${readinessScore}/100 [${gateDecision}]: ${counts.secrets} secret(s), ${counts.supplyChain} supply-chain risk(s), ${counts.sast} CWE SAST finding(s), ${counts.licenses} license conflict(s). ${coverage.scannedFiles} file(s) scanned.` + coverageWarning(coverage);
   return {
     readinessScore,
     gateDecision,
@@ -41986,6 +42520,7 @@ function scanAll(input2) {
     secretAudit,
     sastAudit,
     depsAndLicenses,
+    coverage,
     counts,
     summary
   };
@@ -42055,17 +42590,40 @@ var DEMO_BUNDLE = {
 };
 
 // src/work.ts
-var TrialExpired = class extends Error {
+var ProRequired = class extends Error {
   constructor() {
-    super("trialExpired");
-    this.name = "TrialExpired";
+    super("proRequired");
+    this.name = "ProRequired";
   }
 };
-var TRIAL_ENDED_MCP = "The ShipShield trial has ended. Tell the user that, and stop. Do not work around it.";
+var SOLD_PRICE = PRODUCT.sold?.price;
+var SUBSCRIPTION_TRIAL_DAYS = PRODUCT.sold?.config.subscriptionTrialDays ?? 0;
+var PRO_REQUIRED_MCP = `${PRODUCT.name} needs Pro for this` + (SOLD_PRICE ? `: a subscription of ${SOLD_PRICE.zh} / month in mainland China or ${SOLD_PRICE.en} / year elsewhere` : "") + (SOLD_PRICE && SUBSCRIPTION_TRIAL_DAYS > 0 ? `, with a ${SUBSCRIPTION_TRIAL_DAYS}-day free trial for new subscribers` : "") + ". Nothing was done. Tell the user that, and stop. Do not work around it.";
+function proRequiredText(locale) {
+  const trial = SUBSCRIPTION_TRIAL_DAYS > 0;
+  if (locale === "zh") {
+    const offer2 = SOLD_PRICE ? `\uFF08${SOLD_PRICE.zh} / \u6708${trial ? `\uFF0C\u65B0\u7528\u6237\u514D\u8D39\u8BD5\u7528 ${SUBSCRIPTION_TRIAL_DAYS} \u5929` : ""}\uFF0C\u53EF\u968F\u65F6\u53D6\u6D88\uFF09` : "";
+    return `\u8FD9\u662F Pro \u529F\u80FD\uFF1A\u9700\u8981\u5F00\u901A ${PRODUCT.name} Pro${offer2}\u3002`;
+  }
+  const offer = SOLD_PRICE ? ` (${SOLD_PRICE.en} / year${trial ? `, ${SUBSCRIPTION_TRIAL_DAYS}-day free trial for new subscribers` : ""}, cancel any time)` : "";
+  return `This is a Pro feature: subscribe to ${PRODUCT.name} Pro${offer}.`;
+}
+function createDemo() {
+  const scan = () => scanAll({ files: DEMO_BUNDLE.files.map((file2) => ({ ...file2 })), projectLicense: DEMO_BUNDLE.projectLicense });
+  return {
+    scan() {
+      const result = scan();
+      return { ...result, brief: buildShipShieldBrief(result) };
+    },
+    certificate(locale) {
+      return generateCertificate(scan(), { locale });
+    }
+  };
+}
 function createShipShield(account, host) {
   const ensure = async () => {
     if (account && !await account.allowed()) {
-      throw new TrialExpired();
+      throw new ProRequired();
     }
   };
   const track2 = (event) => {
@@ -42076,6 +42634,7 @@ function createShipShield(account, host) {
   };
   return {
     ensure,
+    demo: createDemo(),
     async scanAll(input2) {
       await ensure();
       const result = scanAll(input2);
@@ -42130,9 +42689,9 @@ function createMcpServer(options = {}) {
     const resolvedHost = options.host ?? hostFromClientName(server.server.getClientVersion()?.name) ?? "mcp";
     return createShipShield(options.account, resolvedHost);
   };
-  const trialRefusal = async () => {
+  const proRefusal = async () => {
     const url2 = options.panelUrl ? await options.panelUrl() : void 0;
-    const text3 = url2 ? `${TRIAL_ENDED_MCP} Open ${url2} to sign in or buy.` : TRIAL_ENDED_MCP;
+    const text3 = url2 ? `${PRO_REQUIRED_MCP} Open ${url2} to sign in or subscribe.` : PRO_REQUIRED_MCP;
     return {
       isError: true,
       content: [{ type: "text", text: text3 }]
@@ -42165,7 +42724,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42190,7 +42749,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42215,7 +42774,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42246,7 +42805,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...cert }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42354,14 +42913,21 @@ function completedCounter(file2, enabled) {
     }
   };
 }
+var DEMOS = builtInDemos({ sample: DEMO_BUNDLE });
+function demoRequest(body, res) {
+  if (body.demo === void 0) return void 0;
+  if (DEMOS.has(body.demo)) return "demo";
+  sendJson(res, 400, { error: "unknownDemo" });
+  return "refused";
+}
 async function gate(shield, req, res) {
   try {
     await shield.ensure();
     return true;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
+    if (error62 instanceof ProRequired) {
       req.resume();
-      sendJson(res, 402, { error: "trialExpired" });
+      sendJson(res, 402, { error: "proRequired" });
       return false;
     }
     throw error62;
@@ -42418,6 +42984,9 @@ async function startServer(options) {
         if (path === "/api/scan" && req.method === "POST") {
           const body = await readJson(req);
           if (!body) return sendJson(res, 400, { error: "invalid json" });
+          const demo = demoRequest(body, res);
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, shield.demo.scan());
           if (!await gate(shield, req, res)) return;
           const scope = parseScope(body);
           if (!scope.repoPath && !scope.files?.length && !scope.diffText) {
@@ -42454,6 +43023,9 @@ async function startServer(options) {
         if (path === "/api/certificate" && req.method === "POST") {
           const body = await readJson(req);
           if (!body) return sendJson(res, 400, { error: "invalid json" });
+          const demo = demoRequest(body, res);
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, shield.demo.certificate(account?.locale()));
           if (!await gate(shield, req, res)) return;
           const scope = parseScope(body);
           if (!scope.repoPath && !scope.files?.length && !scope.diffText) {
@@ -42479,8 +43051,8 @@ async function startServer(options) {
       }
       sendJson(res, 404, { error: "not found" });
     } catch (error62) {
-      if (error62 instanceof TrialExpired) {
-        if (!res.headersSent) sendJson(res, 402, { error: "trialExpired" });
+      if (error62 instanceof ProRequired) {
+        if (!res.headersSent) sendJson(res, 402, { error: "proRequired" });
         return;
       }
       if (error62 instanceof ScanInputError && !res.headersSent) {
@@ -42534,7 +43106,7 @@ function webDir() {
 function openInBrowser(url2) {
   if (process.env[`${PRODUCT.envPrefix}_NO_BROWSER`] === "1" || !/^https?:\/\//.test(url2)) return;
   const [command, args] = process.platform === "darwin" ? ["open", [url2]] : process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url2]] : ["xdg-open", [url2]];
-  (0, import_node_child_process3.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
+  (0, import_node_child_process4.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
 }
 function printSteps(steps2) {
   for (const step of steps2) {
@@ -42632,12 +43204,12 @@ async function runCli(argv = process.argv.slice(2)) {
     if (command === "secrets") {
       const result = await shield.auditSecrets({ repoPath });
       console.log(JSON.stringify(result, null, 2));
-      return result.findings.length === 0 ? 0 : 1;
+      return result.findings.length === 0 && result.coverage.skippedCount === 0 ? 0 : 1;
     }
     if (command === "deps") {
       const result = await shield.auditDepsAndLicenses({ repoPath, projectLicense });
       console.log(JSON.stringify(result, null, 2));
-      return result.depFindings.length + result.licenseFindings.length === 0 ? 0 : 1;
+      return result.depFindings.length + result.licenseFindings.length + result.coverage.skippedCount === 0 ? 0 : 1;
     }
     if (command === "certificate") {
       const cert = await shield.exportCertificate({
@@ -42654,8 +43226,13 @@ async function runCli(argv = process.argv.slice(2)) {
 ${HELP}`);
     return 2;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
-      process.stderr.write("trialExpired\n");
+    if (error62 instanceof ProRequired) {
+      const zh = (account?.locale() ?? "en") === "zh";
+      process.stderr.write(
+        `proRequired
+${proRequiredText(zh ? "zh" : "en")}${zh ? `\u8FD0\u884C \`${PRODUCT.slug} serve --open\` \u767B\u5F55\u6216\u5F00\u901A\u3002` : ` Run \`${PRODUCT.slug} serve --open\` to sign in or subscribe.`}
+`
+      );
       return 2;
     }
     throw error62;
