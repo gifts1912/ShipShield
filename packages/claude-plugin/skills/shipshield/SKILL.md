@@ -24,4 +24,4 @@ ShipShield helps AI coding agents catch critical security, supply-chain, and ope
 
 ## Documentation & Local Studio
 
-Full documentation, interactive Security Studio, and local compliance workflows: https://zhiyuanv.com/shipshield.html and https://github.com/zhiyuanvision-lang/ShipShield.
+Full documentation, interactive Security Studio, and local compliance workflows: https://zhiyuanv.com/shipshield.html and https://github.com/gifts1912/ShipShield.

@@ -1,6 +1,6 @@
 # Secret Scan & SBOM License Check · ShipShield
 
-[![zhiyuanvision-lang/ShipShield MCP server](https://glama.ai/mcp/servers/zhiyuanvision-lang/ShipShield/badges/score.svg)](https://glama.ai/mcp/servers/zhiyuanvision-lang/ShipShield)
+[![gifts1912/ShipShield MCP server](https://glama.ai/mcp/servers/gifts1912/ShipShield/badges/score.svg)](https://glama.ai/mcp/servers/gifts1912/ShipShield)
 
 > **Pre-flight code security, redacted secret scanning (`<first4>****`), AI slopsquatting supply-chain gate, CWE-mapped vibe-code SAST rules, and CycloneDX 1.5 SBOM copyleft compliance — 100% locally.**
 
@@ -41,11 +41,11 @@ Install **Secret Scan & SBOM License Check · ShipShield** (`inkmap.shipshield-v
 
 ### ChatGPT & OpenAI Codex (Universal Agent Plugin & GitHub Marketplace)
 
-- **ChatGPT Web & Desktop (`chatgpt.com/plugins`)**: Download [`shipshield-chatgpt-plugin.zip`](https://github.com/zhiyuanvision-lang/ShipShield/releases/latest/download/shipshield-chatgpt-plugin.zip) and upload it via **Add → Upload plugin archive**.
+- **ChatGPT Web & Desktop (`chatgpt.com/plugins`)**: Download [`shipshield-chatgpt-plugin.zip`](https://github.com/gifts1912/ShipShield/releases/latest/download/shipshield-chatgpt-plugin.zip) and upload it via **Add → Upload plugin archive**.
 - **Codex CLI & GitHub Marketplace**:
 
 ```bash
-codex plugin marketplace add zhiyuanvision-lang/ShipShield
+codex plugin marketplace add gifts1912/ShipShield
 ```
 
 ## Example
@@ -108,5 +108,15 @@ Optional environment variables:
 
 - Homepage: https://zhiyuanv.com/shipshield.html
 - Pricing & All Products: https://zhiyuanv.com/software.html#shipshield
-- Issues & Support: https://github.com/zhiyuanvision-lang/ShipShield/issues
+- Issues & Support: https://github.com/gifts1912/ShipShield/issues
 - Privacy Policy: https://zhiyuanv.com/software.html#shipshield-privacy
+
+---
+
+## More Local-First Tools by Zhiyuan Vision
+
+- **[AI Notes, Memo & Second Brain · NoteRecall](https://www.zhiyuanv.com/en/noterecall.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/NoteRecall)) — Native macOS, Windows & Linux desktop app + local `stdio` MCP server. Keep plain-text Markdown notes in `~/NoteRecall` and your own LLM API keys strictly in `~/.noterecall` (zero cloud upload, GDPR / UK-GDPR / PIPEDA / PDPA friendly), with confirm-before-filing capture, per-item TODO progress, and character-verified date-cited Q&A (`brew install --cask gifts1912/tap/noterecall`).
+- **[Inkmap](https://www.zhiyuanv.com/en/inkmap.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/InkMap)) — Two-way editable Markdown mind map, logic chart & Mermaid visual canvas.
+- **[ClaimDiff](https://www.zhiyuanv.com/en/claimdiff.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/ClaimDiff)) — Feature-grouped AI git diff verification & split-commit studio.
+- **[WarmPass](https://www.zhiyuanv.com/en/warmpass.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/WarmPass)) — Cross-agent (<1,500-token) live coding session handoff across Cursor, Claude Code, Codex & Antigravity.
+

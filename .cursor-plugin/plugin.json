@@ -43,7 +43,7 @@
     "shipshield"
   ],
   "skills": "./skills/shipshield",
-  "repository": "https://github.com/zhiyuanvision-lang/ShipShield",
+  "repository": "https://github.com/gifts1912/ShipShield",
   "mcpServers": "./mcp.json",
   "logo": "./packages/claude-plugin/.claude-plugin/icon.png"
 }

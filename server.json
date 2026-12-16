@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.zhiyuanvision-lang/shipshield",
+  "name": "io.github.gifts1912/shipshield",
   "title": "Secret Scan & SBOM License Check · ShipShield",
   "description": "Secret scan and SBOM license check: leaked API keys, slopsquatting, CWE SAST, CycloneDX SBOM.",
   "version": "0.1.3",
   "websiteUrl": "https://zhiyuanv.com/shipshield.html",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/zhiyuanvision-lang/ShipShield/main/packages/vscode/images/icon.png",
+      "src": "https://raw.githubusercontent.com/gifts1912/ShipShield/main/packages/vscode/images/icon.png",
       "mimeType": "image/png",
       "sizes": [
         "256x256"
@@ -15,7 +15,7 @@
     }
   ],
   "repository": {
-    "url": "https://github.com/zhiyuanvision-lang/ShipShield",
+    "url": "https://github.com/gifts1912/ShipShield",
     "source": "github"
   },
   "packages": [

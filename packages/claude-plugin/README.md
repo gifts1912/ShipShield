@@ -4,4 +4,4 @@ Local pre-flight code security, redacted secret scanning (`<first4>****`), AI sl
 
 ## Documentation & Host Integrations
 
-This directory package provides the declarative ShipShield agent skill. For full documentation, interactive Studio workflows, and IDE integrations, visit https://zhiyuanv.com/shipshield.html and https://github.com/zhiyuanvision-lang/ShipShield.
+This directory package provides the declarative ShipShield agent skill. For full documentation, interactive Studio workflows, and IDE integrations, visit https://zhiyuanv.com/shipshield.html and https://github.com/gifts1912/ShipShield.
