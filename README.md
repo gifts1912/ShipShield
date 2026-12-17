@@ -100,9 +100,8 @@ Optional environment variables:
 ## Pricing & Privacy
 
 - **100% Local**: Zero source code uploaded to external servers, zero raw secrets echoed or stored unredacted.
-- **Try before you subscribe**: the built-in example in the Studio runs without Pro and without signing in, so you see the full scan (secrets, supply chain, CWE SAST, licenses and SBOM), the Go / No-Go gate and the certificate text first. Scanning your own code, and downloading or copying anything out, needs Pro.
-- **Pro subscription with a 7-day free trial**: ShipShield's tools need Pro. Pro is a subscription: ¥3.9 / month in mainland China (WeChat Pay) or $19.9 / year elsewhere (card), renewing automatically. First-time subscribers get a 7-day free trial: you sign the WeChat auto-renewal contract or enter a card, nothing is charged that day, and the first charge comes 7 days later. Cancel during the trial and you pay nothing; cancel any time later and access lasts to the end of the paid period.
-- There is no trial without an account: sign in from the Studio (`shipshield serve --open`) to subscribe. Earlier one-time purchases remain valid forever.
+- **Free for your first 5 codebases**: no sign-in needed. Scans, audits and the certificate for the same codebase within two hours are one use. The built-in example in the Studio never counts and stays free.
+- **Pro**: once the free uses are used up, new code needs Pro. ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card), both with a 7-day full refund. Earlier purchases remain valid forever.
 
 ## Links
 
@@ -110,13 +109,3 @@ Optional environment variables:
 - Pricing & All Products: https://zhiyuanv.com/software.html#shipshield
 - Issues & Support: https://github.com/gifts1912/ShipShield/issues
 - Privacy Policy: https://zhiyuanv.com/software.html#shipshield-privacy
-
----
-
-## More Local-First Tools by Zhiyuan Vision
-
-- **[AI Notes, Memo & Second Brain · NoteRecall](https://www.zhiyuanv.com/en/noterecall.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/NoteRecall)) — Native macOS, Windows & Linux desktop app + local `stdio` MCP server. Keep plain-text Markdown notes in `~/NoteRecall` and your own LLM API keys strictly in `~/.noterecall` (zero cloud upload, GDPR / UK-GDPR / PIPEDA / PDPA friendly), with confirm-before-filing capture, per-item TODO progress, and character-verified date-cited Q&A (`brew install --cask gifts1912/tap/noterecall`).
-- **[Inkmap](https://www.zhiyuanv.com/en/inkmap.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/InkMap)) — Two-way editable Markdown mind map, logic chart & Mermaid visual canvas.
-- **[ClaimDiff](https://www.zhiyuanv.com/en/claimdiff.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/ClaimDiff)) — Feature-grouped AI git diff verification & split-commit studio.
-- **[WarmPass](https://www.zhiyuanv.com/en/warmpass.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/WarmPass)) — Cross-agent (<1,500-token) live coding session handoff across Cursor, Claude Code, Codex & Antigravity.
-

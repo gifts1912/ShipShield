@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShipShield — Code Security, SAST &amp; SBOM Release Gate</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header id="bar">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <strong id="app-name">ShipShield</strong>
+      <span id="app-version"></span>
+      <span id="gate-badge" class="pill pill-muted"></span>
+      <span id="readiness-badge" class="pill pill-safe hidden"></span>
+    </div>
+    <div class="bar-actions">
+      <button id="try-example" type="button" class="btn btn-secondary" data-ss-text="tryExample"></button>
+      <button id="copy-agent-brief" type="button" class="btn btn-secondary" data-ss-text="copyBrief"></button>
+      <div id="account-slot"></div>
+    </div>
+  </header>
+
+  <main id="content" class="studio-layout">
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <h2 data-ss-text="workspaceHeading">Pre-Flight Security &amp; Compliance Workspace</h2>
+        <div class="btn-row">
+          <button id="btn-scan" type="button" class="btn btn-primary" data-ss-text="scanBtn"></button>
+          <button id="btn-secrets" type="button" class="btn btn-secondary" data-ss-text="secretsBtn"></button>
+          <button id="btn-deps" type="button" class="btn btn-secondary" data-ss-text="depsBtn"></button>
+          <button id="btn-certificate" type="button" class="btn btn-secondary" data-ss-text="certBtn"></button>
+        </div>
+      </div>
+
+      <div class="repo-row">
+        <label for="repo-input" data-ss-text="repoLabel"></label>
+        <input id="repo-input" type="text" placeholder="/path/to/repo" />
+        <label for="license-input" data-ss-text="licenseLabel"></label>
+        <input id="license-input" type="text" class="license-input" />
+      </div>
+
+      <div class="file-row">
+        <label class="file-pick"><span data-ss-text="importLabel"></span><input id="file-input" type="file" multiple></label>
+        <ul id="file-list" class="file-list"></ul>
+        <button id="clear-files" type="button" class="btn btn-secondary" data-ss-text="clearFiles" hidden></button>
+      </div>
+
+      <div class="editors-grid">
+        <div class="editor-box">
+          <label for="env-input" data-ss-text="envLabel"></label>
+          <textarea id="env-input" rows="7" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-box">
+          <label for="manifest-input" data-ss-text="manifestLabel"></label>
+          <textarea id="manifest-input" rows="7" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-box">
+          <label for="code-input" data-ss-text="codeLabel"></label>
+          <textarea id="code-input" rows="7" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel shield-summary-panel">
+      <div class="shield-row">
+        <div class="shield-score-box">
+          <span class="shield-label" data-ss-text="readinessLabel">Release Readiness</span>
+          <strong id="score-value">-- / 100</strong>
+          <div class="meter-track"><div id="score-meter" class="meter-fill" style="width: 0%"></div></div>
+        </div>
+        <div class="shield-kpis">
+          <div class="kpi"><span data-ss-text="kpiSecrets">Secrets</span><strong id="kpi-secrets">—</strong></div>
+          <div class="kpi"><span data-ss-text="kpiSupply">Supply-Chain</span><strong id="kpi-supply">—</strong></div>
+          <div class="kpi"><span data-ss-text="kpiSast">CWE SAST</span><strong id="kpi-sast">—</strong></div>
+          <div class="kpi"><span data-ss-text="kpiLicenses">Licenses</span><strong id="kpi-licenses">—</strong></div>
+        </div>
+      </div>
+      <div id="demo-note"></div>
+      <p id="scan-summary" class="muted" role="status"></p>
+      <p id="coverage-note" class="muted"></p>
+    </section>
+
+    <section class="panel tabs-panel">
+      <div class="tabs-bar" role="tablist">
+        <button id="tab-secrets" type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="secrets" data-ss-text="tabSecrets"></button>
+        <button id="tab-supply" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="supply" data-ss-text="tabSupply"></button>
+        <button id="tab-sast" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sast" data-ss-text="tabSast"></button>
+        <button id="tab-sbom" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sbom" data-ss-text="tabSbom"></button>
+      </div>
+
+      <div id="panel-secrets" class="tab-pane">
+        <div id="secrets-list" class="findings-list"></div>
+      </div>
+      <div id="panel-supply" class="tab-pane" hidden>
+        <div id="supply-list" class="findings-list"></div>
+      </div>
+      <div id="panel-sast" class="tab-pane" hidden>
+        <div id="sast-list" class="findings-list"></div>
+      </div>
+      <div id="panel-sbom" class="tab-pane" hidden>
+        <div id="licenses-list" class="findings-list"></div>
+        <h3 data-ss-text="sbomHeading">CycloneDX 1.5 SBOM</h3>
+        <textarea id="sbom-output" rows="8" readonly spellcheck="false" aria-label="CycloneDX SBOM JSON"></textarea>
+        <div class="btn-row output-actions">
+          <button id="download-sbom" type="button" class="btn btn-secondary" data-ss-text="downloadSbom" disabled></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="studio-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 id="cert-heading" data-ss-text="certHeading">Pre-Flight Readiness Certificate (.shipshield/certificate.md)</h2>
+        </div>
+        <textarea id="certificate-output" rows="8" readonly spellcheck="false" aria-labelledby="cert-heading"></textarea>
+        <div class="btn-row output-actions">
+          <button id="download-certificate" type="button" class="btn btn-secondary" data-ss-text="downloadCert" disabled></button>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2 id="brief-heading" data-ss-text="briefHeading">Agent Brief (&lt;shipshield_brief&gt;)</h2>
+        </div>
+        <textarea id="agent-brief-output" rows="8" readonly spellcheck="false" aria-labelledby="brief-heading"></textarea>
+      </article>
+    </section>
+
+    <div id="promo-slot"></div>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

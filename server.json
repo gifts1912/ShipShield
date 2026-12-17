@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.gifts1912/shipshield",
+  "name": "com.zhiyuanv/shipshield",
   "title": "Secret Scan & SBOM License Check · ShipShield",
   "description": "Secret scan and SBOM license check: leaked API keys, slopsquatting, CWE SAST, CycloneDX SBOM.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "websiteUrl": "https://zhiyuanv.com/shipshield.html",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "shipshield-mcp",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "transport": {
         "type": "stdio"
       },
