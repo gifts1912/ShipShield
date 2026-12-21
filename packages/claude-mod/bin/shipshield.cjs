@@ -12318,7 +12318,7 @@ var import_node_path16 = require("node:path");
 // package.json
 var package_default = {
   name: "shipshield",
-  version: "0.1.7",
+  version: "0.1.8",
   private: true,
   type: "module",
   description: "Pre-flight code security, redacted secret scanning, AI slopsquatting supply-chain gate, CWE SAST, and CycloneDX SBOM compliance for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
