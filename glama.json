@@ -4,5 +4,5 @@
     "gifts1912"
   ],
   "name": "shipshield-mcp",
-  "description": "100% local pre-flight code security, redacted secret scanner (<first4>****), AI slopsquatting supply-chain gate, CWE-mapped vibe-code SAST rules, and CycloneDX 1.5 SBOM copyleft compliance gate."
+  "description": "100% local pre-flight code security, redacted secret scanner, offline look-alike and AI-invented package name checks, CWE-mapped vibe-code SAST rules, and CycloneDX 1.5 SBOM copyleft compliance gate."
 }

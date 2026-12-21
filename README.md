@@ -2,21 +2,20 @@
 
 [![gifts1912/ShipShield MCP server](https://glama.ai/mcp/servers/gifts1912/ShipShield/badges/score.svg)](https://glama.ai/mcp/servers/gifts1912/ShipShield)
 
-> **Pre-flight code security, redacted secret scanning (`<first4>****`), AI slopsquatting supply-chain gate, CWE-mapped vibe-code SAST rules, and CycloneDX 1.5 SBOM copyleft compliance — 100% locally.**
+> **Check a project before you release it: leaked API keys, look-alike and suspicious packages, code vulnerabilities and license conflicts. Everything runs on your computer.**
 
 ![ShipShield Demo](assets/demo-shipshield-en.gif)
 
 ## Features
 
-AI coding agents ship features fast, but frequently introduce four release-blocking risks: leaked API keys in `.env` or source files, AI-hallucinated slopsquatting dependencies or malicious `postinstall` hooks, CWE security flaws (`CWE-89`, `CWE-78`, `CWE-918`, `CWE-22`, `CWE-942`, `CWE-79`, `CWE-327`/`CWE-798`, `CWE-306`), and copyleft/non-commercial license contamination (`AGPL-3.0`, `GPL-3.0`, `SSPL-1.0`, `CC-BY-NC`).
+AI coding agents write code quickly, and leave four kinds of trouble behind: API keys in the repository, packages that do not exist or only look like the real one, request data pasted into SQL or shell commands, and GPL code inside a closed product. ShipShield looks for all four before you release. The check runs on your computer and uses no AI model. Your code is never uploaded; the plugin contacts zhiyuanv.com only about your plan, usage counts and notices.
 
-ShipShield runs deterministically on Node.js >= 24 with zero cloud calls and zero LLM costs:
-
-- **Full Release Gate (`shipshield_scan_all`)**: Computes a `0..100` readiness score and `GO` / `NO-GO` gate decision across all four audit engines (`secrets`, `supply-chain`, `CWE SAST`, and `license compliance`).
-- **Redacted Secret & Entropy Scanner (`shipshield_audit_secrets`)**: Pattern + Shannon entropy scan across files and git diffs for AWS, OpenAI, Anthropic, DeepSeek, GitHub, Stripe, Slack tokens, PEM private keys, and database credential URLs. **Strict Invariant**: raw secrets are always redacted to `<first4>****` and never leave your machine.
-- **AI Slopsquatting & CycloneDX 1.5 SBOM Gate (`shipshield_audit_deps_and_licenses`)**: Audits `package.json`, `requirements.txt`, `pyproject.toml`, and `go.mod` for Levenshtein `1..2` typosquatting, known hallucinated packages, unpinned `git+`/tarball URLs, risky `preinstall`/`postinstall` hooks, copyleft contamination, and exports a CycloneDX 1.5 SBOM.
-- **CWE Vibe-Code SAST & Readiness Certificate (`shipshield_export_certificate`)**: Detects 9 critical CWE patterns with ready-to-apply remediation diffs and generates `.shipshield/certificate.md` plus `<shipshield_brief>` for coding agents.
-- **Local Security Studio (`shipshield_open`)**: Opens a `127.0.0.1` bilingual Security Studio with a 0–100 readiness meter, 4-tab audit views, remediation diffs, 1-click `?demo=1` sandbox, and agent brief export.
+- **One answer before release (`shipshield_scan_all`)**: checks secrets, packages, code and licenses, then gives a score from 0 to 100 and `GO` or `NO-GO`. Only critical and high findings, and secrets that would ship, block the release; the rest is listed for you to check.
+- **Leaked secrets (`shipshield_audit_secrets`)**: 220+ rules taken from [gitleaks](https://github.com/gitleaks/gitleaks), plus `.env` values and passwords written in code. Looks at files, staged changes and diffs, and at git history when you ask. Provider keys keep at most their public prefix (`ghp_****`); passwords are shown as `****`. Test samples and git-ignored `.env` files are listed as notes and do not block. Add `shipshield:allow` to a line, or a path to `.shipshieldignore`, to skip it.
+- **Packages (`shipshield_audit_deps_and_licenses`)**: compares names with 20,000+ widely used npm packages and the most downloaded PyPI packages to find look-alikes and names AI is known to invent; reports names that are missing from the lockfile, unpinned sources and risky install scripts. Without a lockfile, it lists the names that are not in its offline list so you can confirm them first. Names are not looked up online, so it cannot tell whether a package really exists.
+- **Licenses and SBOM**: reads npm, yarn, pnpm, bun, poetry, uv and pipenv lockfiles, exports a CycloneDX 1.5 SBOM with exact versions and indirect dependencies, and flags GPL, AGPL and non-commercial licenses that clash with yours.
+- **Code**: parses JavaScript, TypeScript, Vue, Python and Go and follows request data into SQL, shell, file, URL and HTML calls. Each finding names the CWE id, the parameter it came from and an example fix. It follows data within one function, so it does not replace a full security review.
+- **Studio (`shipshield_open`)**: a local page in English and Chinese with all findings, the SBOM, a release certificate and a fix list to hand to your coding agent.
 
 ## Install
 
@@ -50,19 +49,20 @@ codex plugin marketplace add gifts1912/ShipShield
 
 ## Example
 
-Run a full pre-flight gate scan, redacted secret audit, supply-chain + CycloneDX SBOM check, or launch the local Security Studio from the CLI:
+In a terminal the results are printed as text; add `--json` for JSON. The exit code is 1 when something blocks the release.
 
 ```bash
 npx -y shipshield-mcp@latest scan --repo .
-npx -y shipshield-mcp@latest secrets --repo .
+npx -y shipshield-mcp@latest secrets --repo . --history
 npx -y shipshield-mcp@latest deps --repo . --license MIT
+npx -y shipshield-mcp@latest sbom --repo . --out sbom.cdx.json
 npx -y shipshield-mcp@latest certificate --repo . --write --locale en
 npx -y shipshield-mcp@latest serve --open
 ```
 
 ### Team Git `pre-commit` & Lefthook Gate
 
-Drop a 5-line gate into `lefthook.yml` (or `.husky/pre-commit`) so every teammate automatically blocks leaked secrets, hallucinated packages, and copyleft dependencies before pushing:
+Drop a 5-line gate into `lefthook.yml` (or `.husky/pre-commit`) to stop a commit when something blocks the release:
 
 ```yaml
 pre-commit:

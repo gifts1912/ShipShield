@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShipShield — Code Security, SAST &amp; SBOM Release Gate</title>
+  <title>ShipShield</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M16 6l8 3v7c0 5-3 9-8 11-5-2-8-6-8-11V9z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -25,56 +26,63 @@
   <main id="content" class="studio-layout">
     <section class="panel input-panel">
       <div class="panel-head">
-        <h2 data-ss-text="workspaceHeading">Pre-Flight Security &amp; Compliance Workspace</h2>
+        <h2 data-ss-text="workspaceHeading"></h2>
         <div class="btn-row">
           <button id="btn-scan" type="button" class="btn btn-primary" data-ss-text="scanBtn"></button>
           <button id="btn-secrets" type="button" class="btn btn-secondary" data-ss-text="secretsBtn"></button>
           <button id="btn-deps" type="button" class="btn btn-secondary" data-ss-text="depsBtn"></button>
-          <button id="btn-certificate" type="button" class="btn btn-secondary" data-ss-text="certBtn"></button>
         </div>
       </div>
 
       <div class="repo-row">
-        <label for="repo-input" data-ss-text="repoLabel"></label>
-        <input id="repo-input" type="text" placeholder="/path/to/repo" />
-        <label for="license-input" data-ss-text="licenseLabel"></label>
-        <input id="license-input" type="text" class="license-input" />
+        <div class="field grow">
+          <label for="repo-input" data-ss-text="repoLabel"></label>
+          <input id="repo-input" type="text" placeholder="/path/to/repo" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="license-input" data-ss-text="licenseLabel"></label>
+          <input id="license-input" type="text" class="license-input" spellcheck="false" autocomplete="off">
+        </div>
       </div>
+      <label class="check"><input id="history-input" type="checkbox"><span data-ss-text="historyLabel"></span></label>
 
-      <div class="file-row">
-        <label class="file-pick"><span data-ss-text="importLabel"></span><input id="file-input" type="file" multiple></label>
-        <ul id="file-list" class="file-list"></ul>
-        <button id="clear-files" type="button" class="btn btn-secondary" data-ss-text="clearFiles" hidden></button>
-      </div>
-
-      <div class="editors-grid">
-        <div class="editor-box">
-          <label for="env-input" data-ss-text="envLabel"></label>
-          <textarea id="env-input" rows="7" spellcheck="false"></textarea>
+      <details id="paste-box">
+        <summary data-ss-text="pasteHeading"></summary>
+        <div class="file-row">
+          <label class="file-pick"><input id="file-input" type="file" multiple><span class="btn btn-secondary" data-ss-text="importLabel"></span></label>
+          <span class="file-hint" data-ss-text="importHint"></span>
+          <ul id="file-list" class="file-list"></ul>
+          <button id="clear-files" type="button" class="btn btn-secondary" data-ss-text="clearFiles" hidden></button>
         </div>
-        <div class="editor-box">
-          <label for="manifest-input" data-ss-text="manifestLabel"></label>
-          <textarea id="manifest-input" rows="7" spellcheck="false"></textarea>
+        <div class="editors-grid">
+          <div class="editor-box">
+            <label for="env-input" data-ss-text="envLabel"></label>
+            <textarea id="env-input" rows="6" spellcheck="false"></textarea>
+          </div>
+          <div class="editor-box">
+            <label for="manifest-input" data-ss-text="manifestLabel"></label>
+            <textarea id="manifest-input" rows="6" spellcheck="false"></textarea>
+          </div>
+          <div class="editor-box">
+            <label for="code-input" data-ss-text="codeLabel"></label>
+            <textarea id="code-input" rows="6" spellcheck="false"></textarea>
+          </div>
         </div>
-        <div class="editor-box">
-          <label for="code-input" data-ss-text="codeLabel"></label>
-          <textarea id="code-input" rows="7" spellcheck="false"></textarea>
-        </div>
-      </div>
+      </details>
     </section>
 
     <section class="panel shield-summary-panel">
       <div class="shield-row">
         <div class="shield-score-box">
-          <span class="shield-label" data-ss-text="readinessLabel">Release Readiness</span>
-          <strong id="score-value">-- / 100</strong>
+          <span class="shield-label" data-ss-text="readinessLabel"></span>
+          <strong id="score-value">— / 100</strong>
           <div class="meter-track"><div id="score-meter" class="meter-fill" style="width: 0%"></div></div>
         </div>
         <div class="shield-kpis">
-          <div class="kpi"><span data-ss-text="kpiSecrets">Secrets</span><strong id="kpi-secrets">—</strong></div>
-          <div class="kpi"><span data-ss-text="kpiSupply">Supply-Chain</span><strong id="kpi-supply">—</strong></div>
-          <div class="kpi"><span data-ss-text="kpiSast">CWE SAST</span><strong id="kpi-sast">—</strong></div>
-          <div class="kpi"><span data-ss-text="kpiLicenses">Licenses</span><strong id="kpi-licenses">—</strong></div>
+          <div class="kpi"><span data-ss-text="kpiSecrets"></span><strong id="kpi-secrets">—</strong><small id="block-secrets"></small></div>
+          <div class="kpi"><span data-ss-text="kpiSupply"></span><strong id="kpi-supply">—</strong><small id="block-supply"></small></div>
+          <div class="kpi"><span data-ss-text="kpiSast"></span><strong id="kpi-sast">—</strong><small id="block-sast"></small></div>
+          <div class="kpi"><span data-ss-text="kpiLicenses"></span><strong id="kpi-licenses">—</strong><small id="block-licenses"></small></div>
         </div>
       </div>
       <div id="demo-note"></div>
@@ -84,24 +92,24 @@
 
     <section class="panel tabs-panel">
       <div class="tabs-bar" role="tablist">
-        <button id="tab-secrets" type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="secrets" data-ss-text="tabSecrets"></button>
-        <button id="tab-supply" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="supply" data-ss-text="tabSupply"></button>
-        <button id="tab-sast" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sast" data-ss-text="tabSast"></button>
-        <button id="tab-sbom" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sbom" data-ss-text="tabSbom"></button>
+        <button id="tab-secrets" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-secrets" data-tab="secrets" data-ss-text="tabSecrets"></button>
+        <button id="tab-supply" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-supply" data-tab="supply" data-ss-text="tabSupply"></button>
+        <button id="tab-sast" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-sast" data-tab="sast" data-ss-text="tabSast"></button>
+        <button id="tab-sbom" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-sbom" data-tab="sbom" data-ss-text="tabSbom"></button>
       </div>
 
-      <div id="panel-secrets" class="tab-pane">
+      <div id="panel-secrets" class="tab-pane" role="tabpanel" aria-labelledby="tab-secrets">
         <div id="secrets-list" class="findings-list"></div>
       </div>
-      <div id="panel-supply" class="tab-pane" hidden>
+      <div id="panel-supply" class="tab-pane" role="tabpanel" aria-labelledby="tab-supply" hidden>
         <div id="supply-list" class="findings-list"></div>
       </div>
-      <div id="panel-sast" class="tab-pane" hidden>
+      <div id="panel-sast" class="tab-pane" role="tabpanel" aria-labelledby="tab-sast" hidden>
         <div id="sast-list" class="findings-list"></div>
       </div>
-      <div id="panel-sbom" class="tab-pane" hidden>
+      <div id="panel-sbom" class="tab-pane" role="tabpanel" aria-labelledby="tab-sbom" hidden>
         <div id="licenses-list" class="findings-list"></div>
-        <h3 data-ss-text="sbomHeading">CycloneDX 1.5 SBOM</h3>
+        <h3 data-ss-text="sbomHeading"></h3>
         <textarea id="sbom-output" rows="8" readonly spellcheck="false" aria-label="CycloneDX SBOM JSON"></textarea>
         <div class="btn-row output-actions">
           <button id="download-sbom" type="button" class="btn btn-secondary" data-ss-text="downloadSbom" disabled></button>
@@ -112,16 +120,17 @@
     <section class="studio-grid">
       <article class="panel">
         <div class="panel-head">
-          <h2 id="cert-heading" data-ss-text="certHeading">Pre-Flight Readiness Certificate (.shipshield/certificate.md)</h2>
+          <h2 id="cert-heading" data-ss-text="certHeading"></h2>
         </div>
         <textarea id="certificate-output" rows="8" readonly spellcheck="false" aria-labelledby="cert-heading"></textarea>
         <div class="btn-row output-actions">
+          <button id="btn-certificate" type="button" class="btn btn-secondary" data-ss-text="certBtn"></button>
           <button id="download-certificate" type="button" class="btn btn-secondary" data-ss-text="downloadCert" disabled></button>
         </div>
       </article>
       <article class="panel">
         <div class="panel-head">
-          <h2 id="brief-heading" data-ss-text="briefHeading">Agent Brief (&lt;shipshield_brief&gt;)</h2>
+          <h2 id="brief-heading" data-ss-text="briefHeading"></h2>
         </div>
         <textarea id="agent-brief-output" rows="8" readonly spellcheck="false" aria-labelledby="brief-heading"></textarea>
       </article>

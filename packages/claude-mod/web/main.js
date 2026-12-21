@@ -22,20 +22,26 @@ function attributedUrl(item) {
 
 // ../../packages/kit-core/dist/products.generated.js
 var GENERATED_PRODUCTS = [
+  { id: "aigccheck", name: "AigcCheck", homeDir: ".aigccheck" },
   { id: "archlens", name: "ArchLens", homeDir: ".archlens" },
   { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
   { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
   { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
+  { id: "copyreg", name: "CopyReg", homeDir: ".copyreg" },
   { id: "cvtailor", name: "CVTailor", homeDir: ".cvtailor" },
+  { id: "defensedeck", name: "DefenseDeck", homeDir: ".defensedeck" },
   { id: "domcraft", name: "DomCraft", homeDir: ".domcraft" },
+  { id: "dubquill", name: "DubQuill", homeDir: ".dubquill" },
   { id: "exampress", name: "ExamPress", homeDir: ".exampress" },
   { id: "glotgrid", name: "GlotGrid", homeDir: ".glotgrid" },
   { id: "gradenote", name: "GradeNote", homeDir: ".gradenote" },
   { id: "inkmap", name: "Inkmap", homeDir: ".inkmap" },
   { id: "invosift", name: "InvoSift", homeDir: ".invosift" },
   { id: "keepfix", name: "KeepFix", homeDir: ".keepfix" },
+  { id: "livegloss", name: "LiveGloss", homeDir: ".livegloss" },
   { id: "noterecall", name: "NoteHandoff", homeDir: ".noterecall" },
   { id: "pactpulse", name: "PactPulse", homeDir: ".pactpulse" },
+  { id: "paperplot", name: "PaperPlot", homeDir: ".paperplot" },
   { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
   { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
   { id: "planvas", name: "Planvas", homeDir: ".planvas" },
@@ -45,6 +51,7 @@ var GENERATED_PRODUCTS = [
   { id: "scorelens", name: "ScoreLens", homeDir: ".scorelens" },
   { id: "sheetforge", name: "SheetForge", homeDir: ".sheetforge" },
   { id: "shipshield", name: "ShipShield", homeDir: ".shipshield" },
+  { id: "subquill", name: "SubQuill", homeDir: ".subquill" },
   { id: "thesisfit", name: "ThesisFit", homeDir: ".thesisfit" },
   { id: "tokenlid", name: "TokenLid", homeDir: ".tokenlid" },
   { id: "undovault", name: "UndoVault", homeDir: ".undovault" },
@@ -55,6 +62,35 @@ var GENERATED_PRODUCTS = [
 
 // ../../packages/kit-core/dist/products.js
 var YUNFAN_PRODUCTS = GENERATED_PRODUCTS;
+
+// ../../packages/kit-core/dist/pii.js
+var GAP = "\\s?(?:\u53F7\u7801|\u53F7|No\\.?|Number)?\\s*[:(\\[]?\\s*";
+var label = (words, value) => new RegExp(`(?<=(?:${words})${GAP})${value}`, "gi");
+var SEP = "[-\\s./\xB7_]{0,2}";
+var PLACE = "(?:(?!\u8D1F\u8D23|\u4F4D\u4E8E|\u53C2\u4E0E|\u7BA1\u7406|\u7B79\u5907|\u8FD0\u8425|\u5B8C\u6210)[\\u4E00-\\u9FFF]){2,20}";
+var ROOM = "(?:\\s?[\\u4E00-\\u9FFF]{2,8}(?=\\s?[\\dA-Za-z]{1,4}\\s?(?:\u5EA7|\u680B|\u5E62|\u53F7\u697C)))?(?:\\s?[\\dA-Za-z\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341-]{1,6}\\s?(?:\u53F7\u697C|\u697C|\u5C42|\u5355\u5143|\u5E62|\u680B|\u5EA7|\u5BA4|\u53F7)?){0,4}";
+var RULES = [
+  ["\u8EAB\u4EFD\u8BC1", /(?<![0-9A-Za-z])[1-9]\d{5}[ -]?(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[ -]?\d{3}[\dXx](?![0-9A-Za-z])/g],
+  ["\u8EAB\u4EFD\u8BC1", label("\u8EAB\u4EFD\u8BC1\u4EF6?|\u516C\u6C11\u8EAB\u4EFD|\u8BC1\u4EF6|ID ?Card", "[1-9]\\d{14}(?:\\d{2}[\\dXx])?(?![0-9A-Za-z])")],
+  ["\u62A4\u7167", label("\u62A4\u7167|\u901A\u884C\u8BC1|Passport", "[A-Z]{1,2}\\d{7,8}(?![0-9A-Za-z])")],
+  ["\u8EAB\u4EFD\u8BC1", label("\u519B\u5B98\u8BC1|\u58EB\u5175\u8BC1|\u8B66\u5B98\u8BC1", "[\\u4E00-\\u9FFF]{0,3}\u5B57?\u7B2C?\\d{6,10}\u53F7?(?!\\d)")],
+  ["\u8D26\u53F7", label("\u8D26\u53F7|\u5E10\u53F7|\u8D26\u6237|\u5E10\u6237|\u5361\u53F7|\u94F6\u884C\u5361|Account", "\\d(?:[ -]?\\d){9,24}(?!\\d)")],
+  ["\u8D26\u53F7", /(?<![\d.])(?:62|4\d|5[1-5])\d{2}([ -])\d{4}\1\d{4}\1\d{4}(?:\1\d{1,3})?(?!\d)/g],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+\s?(?:@|\(at\)|\[at\]) ?(?:\n ?)?[A-Za-z0-9-]+(?: ?(?:[.\u3002]|\(dot\)|\[dot\]) ?[A-Za-z0-9-]+)*(?:[.\u3002]| ?(?:\(dot\)|\[dot\]) ?)[A-Za-z]{2,}/gi],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+ at [A-Za-z0-9-]+(?: dot [A-Za-z0-9-]+)* dot (?:com|net|org|edu|gov|cn|io|me|co|info|hk|tw|uk|de|jp|sg)(?![A-Za-z])/gi],
+  ["\u90AE\u7BB1", label("\u90AE\u7BB1|\u90AE\u4EF6|E-?mail", "[A-Za-z0-9._%+-]+(?: [A-Za-z0-9._%+-]+)* ?@ ?[A-Za-z0-9-]+(?: ?\\. ?[A-Za-z0-9-]+)+")],
+  ["\u624B\u673A", new RegExp(`(?<![\\d.])(?:\\(?\\+?(?:00)?86\\)?${SEP})?1[3-9]\\d(?:${SEP}\\d{4}${SEP}\\d{4}|${SEP}\\d{3}${SEP}\\d{5}|(?:[-\\s./_]\\d{2}){4})(?!\\d|\\.\\d)`, "g")],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z]|[0-9A-Za-z][-_/]|\d,)\(?0\d{2,3}\)?[-\s]?\d{3,4}[-\s]?\d{4}(?:\s*(?:转|分机|ext\.?|-)\s*\d{1,6})?(?!\d)/gi],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z])\([2-9]\d{2}\)[ -]?\d{3}[ -.]\d{4}(?!\d)/g],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z+:.])\+\(?[1-9][\d\s().-]{6,16}\d(?!\d)/g],
+  ["\u5FAE\u4FE1", label("\u5FAE\u4FE1|WeChat|VX", "(?=[A-Za-z0-9_-]*[0-9_])[A-Za-z][A-Za-z0-9_-]{5,19}(?![A-Za-z0-9_-])")],
+  ["\u5FAE\u4FE1", /(?<=(?:微\s?信\s?号?|WeChat|VX|(?<![A-Za-z])wx)\s*[:(]\s*)[A-Za-z0-9_-]{5,20}(?![A-Za-z0-9_-])/gi],
+  ["QQ", label("(?<![A-Za-z])QQ", "[1-9]\\d{4,11}(?!\\d)")],
+  ["\u4F4F\u5740", /(?<=(?:家庭住址|现住址|现居住地|居住地址|通讯地址|联系地址|收件地址|住址|(?<![\u4E00-\u9FFF])地址|(?<![A-Za-z] ?)Address)\s*:\s*)(?!https?:|www\.|[^|;\n]*@)[^|;\n]{4,60}?(?=\s*(?:[|;\n]|\s{2,}|$|(?:电话|手机|邮箱|邮编|E-?mail|Phone|Tel)))/gi],
+  ["\u4F4F\u5740", new RegExp(`${PLACE}(?:\u8DEF|\u8857|\u9053|\u5DF7|\u5F04|\u80E1\u540C|\u5C0F\u533A|\u82D1|\u82B1\u56ED|\u6751|\u5BB6\u56ED|\u516C\u5BD3|\u65B0\u6751)\\s?\\d{1,5}\\s?(?:\u53F7\u697C|\u53F7|\u5F04|\u5E62|\u680B)(?!\u95E8?\u5E97|\u4ED3|\u7EBF|\u673A|\u697C\u5C42|\u9879\u76EE)${ROOM}`, "g")],
+  ["\u4F4F\u5740", /(?<![0-9A-Za-z])\d{1,5} (?:[NSEW]\.? )?[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2} (?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?(?:,? (?:Apt|Suite|Unit|#)\.? ?\w{1,6})?(?:, [A-Z][A-Za-z ]{1,25}, [A-Z]{2} \d{5})?/g],
+  ["\u4F4F\u5740", /(?<![A-Za-z])P\.? ?O\.? Box \d{1,6}/gi]
+];
 
 // ../../packages/kit-core/dist/index.js
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -964,11 +1000,28 @@ function createPhoneSignIn({ t, applyI18n, locale }, api, onSignedIn, magicLinkM
       state: reason === "notPro" ? "info" : "error"
     };
   }
+  function isValidEmailAddress(email) {
+    const at = email.indexOf("@");
+    if (email.length > 254 || at < 1 || at > 64 || email.indexOf("@", at + 1) !== -1 || /[\s"]/.test(email)) {
+      return false;
+    }
+    const local = email.slice(0, at);
+    if (local.startsWith(".") || local.endsWith(".") || local.includes(".."))
+      return false;
+    const domain = email.slice(at + 1);
+    if (domain.length < 4 || domain.length > 253)
+      return false;
+    const labels = domain.split(".");
+    if (labels.length < 2 || !labels.every((l) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l)))
+      return false;
+    const tld = labels[labels.length - 1];
+    return /^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])$/.test(tld);
+  }
   function normalizedPhone(silent = false) {
     const raw = phone.value.normalize("NFKC").trim();
     if (raw.includes("@")) {
       const email = raw.toLowerCase();
-      if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      if (isValidEmailAddress(email))
         return email;
       if (!silent) {
         failure("invalid", false);
@@ -2572,6 +2625,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     listeners.length = 0;
   }
   let receivedUpdate = false;
+  let late = false;
   const unsubscribe = host.onLicenseChange((next) => {
     receivedUpdate = true;
     setState(next);
@@ -2591,10 +2645,24 @@ async function createPro(host, ui, showToast2, options = {}) {
   else if (options.signal)
     listen(options.signal, "abort", dispose);
   let initialKnown = true;
-  const initial = await host.license().catch(() => {
+  const answer = host.license().catch(() => {
     initialKnown = false;
     return state;
   });
+  const patience = options.firstStateMs;
+  let timer;
+  const initial = await (patience === void 0 ? answer : Promise.race([answer, new Promise((resolve) => {
+    timer = setTimeout(() => resolve(void 0), patience);
+  })]));
+  clearTimeout(timer);
+  if (!initial) {
+    late = true;
+    void answer.then((next) => {
+      late = false;
+      if (!disposed && !receivedUpdate)
+        setState(next, initialKnown);
+    });
+  }
   if (isApple && host.appleIap) {
     const prod = await host.appleIap.getProduct().catch(() => void 0);
     if (prod?.formattedPrice)
@@ -2602,7 +2670,7 @@ async function createPro(host, ui, showToast2, options = {}) {
   }
   if (disposed) {
   } else {
-    if (!receivedUpdate)
+    if (initial && !receivedUpdate)
       setState(initial, initialKnown);
     else if (isApple)
       renderState();
@@ -2612,7 +2680,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     isPro: () => hasAccess(state),
     isPaidPro: () => Boolean(state.pro),
     allow(feature) {
-      if (hasAccess(state))
+      if (hasAccess(state) || late && !receivedUpdate)
         return true;
       if (!disposed)
         openUpgrade(feature);
@@ -3410,8 +3478,8 @@ function showPromo(parent, view) {
   const menu = el("div", "yf-promo-menu");
   menu.setAttribute("role", "menu");
   menu.hidden = true;
-  const entry = (label, choose) => {
-    const button = el("button", "yf-promo-menu-item", label);
+  const entry = (label2, choose) => {
+    const button = el("button", "yf-promo-menu-item", label2);
     button.type = "button";
     button.setAttribute("role", "menuitem");
     button.addEventListener("click", () => {
@@ -3752,7 +3820,7 @@ function mountMoreTools(host, options = {}) {
   const panel = document.querySelector("#account-panel");
   if (!panel)
     return;
-  const label = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
+  const label2 = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
   const fixed = panel.querySelector("#account-buy-bundle");
   if (fixed)
     fixed.style.display = "none";
@@ -3773,7 +3841,7 @@ function mountMoreTools(host, options = {}) {
     const section = document.createElement("div");
     section.className = "account-tools";
     const heading = document.createElement("p");
-    heading.textContent = label;
+    heading.textContent = label2;
     section.append(heading);
     for (const tool of tools) {
       const button = document.createElement("button");
@@ -3986,30 +4054,294 @@ function clearDemoNote(slot) {
     old.remove();
 }
 
+// src/core/sast-rules.ts
+var SAST_RULES = {
+  SQL_STRING_INTERPOLATION: {
+    cweId: "CWE-89",
+    title: "SQL Injection via String Interpolation / Concatenation",
+    severity: "critical",
+    why: "Values are pasted into the SQL text, so a crafted value can change the query",
+    remediationDiff: `- db.query(\`SELECT * FROM users WHERE id = \${req.params.id}\`)
++ db.query("SELECT * FROM users WHERE id = $1", [req.params.id])`,
+    python: `- cur.execute(f"SELECT * FROM users WHERE id = {user_id}")
++ cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))`,
+    go: `- db.Query(fmt.Sprintf("SELECT * FROM users WHERE id = %s", id))
++ db.Query("SELECT * FROM users WHERE id = $1", id)`
+  },
+  COMMAND_INJECTION_SHELL: {
+    cweId: "CWE-78",
+    title: "OS Command Injection via Shell Execution",
+    severity: "critical",
+    why: "A shell command line is built from a variable, so characters like ; or $( ) in it run as commands",
+    remediationDiff: `- exec(\`git log \${userBranch}\`)
++ execFile("git", ["log", userBranch], { shell: false })`,
+    python: `- subprocess.run(f"git log {branch}", shell=True)
++ subprocess.run(["git", "log", branch])`,
+    go: `- exec.Command("sh", "-c", "git log "+branch)
++ exec.Command("git", "log", branch)`
+  },
+  DYNAMIC_CODE_EXECUTION: {
+    cweId: "CWE-95",
+    title: "Dynamic Code Execution (eval / new Function)",
+    severity: "critical",
+    why: "Code built at runtime is executed (eval / new Function)",
+    remediationDiff: `- const value = eval(req.body.expression);
++ const value = JSON.parse(req.body.expression); // or a dedicated expression parser`,
+    python: `- value = eval(request.args["expr"])
++ value = ast.literal_eval(request.args["expr"])`
+  },
+  SSRF_UNVALIDATED_FETCH: {
+    cweId: "CWE-918",
+    title: "Server-Side Request Forgery (SSRF) via Unvalidated URL",
+    severity: "high",
+    why: "The server requests an address taken from the user, who can point it at internal services",
+    remediationDiff: `- const res = await fetch(req.body.webhookUrl);
++ const parsed = new URL(req.body.webhookUrl);
++ if (parsed.protocol !== "https:" || !ALLOWED_HOSTS.has(parsed.hostname)) throw new Error("Blocked host");
++ const res = await fetch(parsed.href);`,
+    python: `- requests.get(request.args["url"])
++ host = urlparse(request.args["url"]).hostname
++ if host not in ALLOWED_HOSTS: abort(400)
++ requests.get(request.args["url"], allow_redirects=False)`,
+    go: `- http.Get(c.Query("url"))
++ u, err := url.Parse(c.Query("url"))
++ if err != nil || !allowedHosts[u.Hostname()] { return }`
+  },
+  PATH_TRAVERSAL_JOIN: {
+    cweId: "CWE-22",
+    title: "Path Traversal via Unbounded path.join / path.resolve",
+    severity: "high",
+    why: "A file path is built from user input without checking that it stays inside the base folder, so ../ reaches other files",
+    remediationDiff: `- const target = path.join(UPLOAD_DIR, req.params.file);
++ const target = path.resolve(UPLOAD_DIR, req.params.file);
++ if (!target.startsWith(path.resolve(UPLOAD_DIR) + path.sep)) throw new Error("Path traversal blocked");`,
+    python: `- open(os.path.join(UPLOAD_DIR, name))
++ target = (Path(UPLOAD_DIR) / name).resolve()
++ if not target.is_relative_to(Path(UPLOAD_DIR).resolve()): abort(400)`,
+    go: `- os.Open(filepath.Join(dir, c.Param("file")))
++ root, _ := os.OpenRoot(dir)
++ root.Open(c.Param("file"))`
+  },
+  CORS_WILDCARD_CREDENTIALS: {
+    cweId: "CWE-942",
+    title: "Permissive CORS Wildcard with Credentials Enabled",
+    severity: "high",
+    why: "Any website is allowed to call this API with the visitor's cookies",
+    remediationDiff: `- app.use(cors({ origin: "*", credentials: true }));
++ app.use(cors({ origin: ["https://app.example.com"], credentials: true }));`,
+    python: `- allow_origins=["*"], allow_credentials=True
++ allow_origins=["https://app.example.com"], allow_credentials=True`
+  },
+  DOM_XSS_UNSANITIZED: {
+    cweId: "CWE-79",
+    title: "Cross-Site Scripting (XSS) via Unsanitized HTML",
+    severity: "high",
+    why: "Text is inserted as HTML without sanitizing, so a script in it runs in the visitor's browser",
+    remediationDiff: `- el.innerHTML = userBio;
++ el.textContent = userBio; // or DOMPurify.sanitize(userBio)`,
+    python: `- return render_template_string("<p>" + name + "</p>")
++ return render_template("hello.html", name=name)`
+  },
+  WEAK_PASSWORD_HASH: {
+    cweId: "CWE-327",
+    title: "Weak Cryptographic Hash (MD5/SHA1) for Passwords",
+    severity: "high",
+    why: "MD5 / SHA-1 is used for a password; leaked hashes can be cracked in minutes",
+    remediationDiff: `- crypto.createHash("md5").update(password).digest("hex")
++ crypto.scryptSync(password, salt, 64).toString("hex")`,
+    python: `- hashlib.md5(password.encode()).hexdigest()
++ hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)`,
+    go: `- md5.Sum([]byte(password))
++ bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)`
+  },
+  HARDCODED_JWT_SECRET: {
+    cweId: "CWE-798",
+    title: "Hardcoded Signing / JWT Secret Literal",
+    severity: "critical",
+    why: "The key that signs logins is written in the code; anyone who reads it can forge a login",
+    remediationDiff: `- jwt.sign(payload, "dev-secret-do-not-hardcode")
++ jwt.sign(payload, process.env.JWT_SECRET!)`,
+    python: `- app.config["SECRET_KEY"] = "dev-secret"
++ app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]`
+  },
+  UNAUTHENTICATED_MUTATION_ROUTE: {
+    cweId: "CWE-306",
+    title: "State-Mutating Route Missing Authentication",
+    severity: "medium",
+    why: "This route changes data and no login or permission check was found around it",
+    remediationDiff: `- app.delete("/api/orders/:id", async (req, res) => { ... });
++ app.delete("/api/orders/:id", requireAuth, async (req, res) => { ... });`,
+    python: `- async def delete_order(id: int):
++ async def delete_order(id: int, user: User = Depends(current_user)):`
+  },
+  CLIENT_EXPOSED_SECRET: {
+    cweId: "CWE-200",
+    title: "Secret Bundled into Browser Code",
+    severity: "high",
+    why: "Variables with this prefix are copied into the web page, so every visitor can read the secret",
+    remediationDiff: `- createClient(url, process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!)
++ // server code only, without the public prefix
++ createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!)`
+  },
+  TLS_VERIFICATION_DISABLED: {
+    cweId: "CWE-295",
+    title: "TLS Certificate Verification Disabled",
+    severity: "high",
+    why: "The certificate is not checked, so anyone on the network path can read or change the traffic",
+    remediationDiff: `- new https.Agent({ rejectUnauthorized: false })
++ new https.Agent({ ca: fs.readFileSync("internal-ca.pem") })`,
+    python: `- requests.get(url, verify=False)
++ requests.get(url, verify="internal-ca.pem")`,
+    go: `- &tls.Config{InsecureSkipVerify: true}
++ &tls.Config{RootCAs: internalPool}`
+  },
+  UNSAFE_DESERIALIZATION: {
+    cweId: "CWE-502",
+    title: "Unsafe Deserialization",
+    severity: "high",
+    why: "Loading this format can run code hidden in the data",
+    remediationDiff: `- serialize.unserialize(data)
++ JSON.parse(data)`,
+    python: `- yaml.load(text)      # or pickle.loads(data)
++ yaml.safe_load(text) # or json.loads(data)`
+  },
+  OPEN_REDIRECT: {
+    cweId: "CWE-601",
+    title: "Open Redirect to a User-Supplied Address",
+    severity: "medium",
+    why: "The page redirects to an address taken from the request, which phishing links abuse",
+    remediationDiff: `- res.redirect(req.query.next);
++ res.redirect(String(req.query.next).startsWith("/") && !String(req.query.next).startsWith("//") ? req.query.next : "/");`,
+    python: `- return redirect(request.args["next"])
++ return redirect(url_for("home"))`
+  },
+  WEAK_RANDOM_TOKEN: {
+    cweId: "CWE-338",
+    title: "Predictable Random Used for a Token or Password",
+    severity: "medium",
+    why: "This random generator is predictable, so the token or code can be guessed",
+    remediationDiff: `- const token = Math.random().toString(36).slice(2);
++ const token = crypto.randomUUID();`,
+    python: `- code = random.randint(100000, 999999)
++ code = secrets.randbelow(900000) + 100000`
+  },
+  DEBUG_MODE_ENABLED: {
+    cweId: "CWE-489",
+    title: "Debug Mode Left On",
+    severity: "high",
+    why: "The Flask debugger lets anyone who reaches an error page run code on the server",
+    remediationDiff: `- app.run(debug=True)
++ app.run(debug=os.environ.get("FLASK_DEBUG") == "1")`
+  }
+};
+
+// src/core/rule-text.ts
+var SEVERITY_TEXT = {
+  zh: { critical: "\u4E25\u91CD", high: "\u9AD8\u5371", medium: "\u9700\u6838\u5BF9", low: "\u63D0\u793A" },
+  en: { critical: "Critical", high: "High", medium: "Check", low: "Note" }
+};
+var SKIP_TEXT = {
+  zh: { tooLarge: "\u6587\u4EF6\u8FC7\u5927", fileLimit: "\u6587\u4EF6\u6570\u8D85\u8FC7\u4E0A\u9650", totalLimit: "\u603B\u5927\u5C0F\u8D85\u8FC7\u4E0A\u9650", unreadable: "\u6CA1\u6709\u8BFB\u53D6\u6743\u9650", stagedUnavailable: "\u8BFB\u4E0D\u5230 Git \u6682\u5B58\u533A", historyIncomplete: "Git \u5386\u53F2\u592A\u957F\uFF0C\u6CA1\u6709\u67E5\u5B8C" },
+  en: { tooLarge: "file too large", fileLimit: "too many files", totalLimit: "total size limit", unreadable: "cannot be read", stagedUnavailable: "git staging area unavailable", historyIncomplete: "git history too long to finish" }
+};
+var SAST_ZH = {
+  SQL_STRING_INTERPOLATION: ["SQL \u6CE8\u5165", "\u53D8\u91CF\u76F4\u63A5\u62FC\u8FDB\u4E86 SQL \u8BED\u53E5\uFF0C\u522B\u4EBA\u4F20\u4E00\u6BB5\u7279\u5236\u7684\u5185\u5BB9\u5C31\u80FD\u6539\u6389\u67E5\u8BE2\u3002"],
+  COMMAND_INJECTION_SHELL: ["\u547D\u4EE4\u6CE8\u5165", "\u7528\u53D8\u91CF\u62FC\u51FA\u547D\u4EE4\u884C\u4EA4\u7ED9 shell \u6267\u884C\uFF0C\u5185\u5BB9\u91CC\u7684 ; \u6216 $( ) \u4F1A\u88AB\u5F53\u6210\u547D\u4EE4\u3002"],
+  DYNAMIC_CODE_EXECUTION: ["\u6267\u884C\u52A8\u6001\u4EE3\u7801", "\u8FD0\u884C\u65F6\u62FC\u51FA\u6765\u7684\u5185\u5BB9\u88AB\u5F53\u6210\u4EE3\u7801\u6267\u884C\uFF08eval\u3001new Function\u3001exec\uFF09\u3002"],
+  SSRF_UNVALIDATED_FETCH: ["\u670D\u52A1\u7AEF\u8BF7\u6C42\u4F2A\u9020\uFF08SSRF\uFF09", "\u670D\u52A1\u5668\u53BB\u8BF7\u6C42\u7528\u6237\u7ED9\u7684\u5730\u5740\uFF0C\u5BF9\u65B9\u53EF\u4EE5\u8BA9\u5B83\u8BBF\u95EE\u5185\u7F51\u670D\u52A1\u3002"],
+  PATH_TRAVERSAL_JOIN: ["\u8DEF\u5F84\u7A7F\u8D8A", "\u6587\u4EF6\u8DEF\u5F84\u7531\u7528\u6237\u8F93\u5165\u62FC\u6210\uFF0C\u53C8\u6CA1\u68C0\u67E5\u662F\u5426\u8FD8\u5728\u9650\u5B9A\u7684\u76EE\u5F55\u91CC\uFF0C\u7528 ../ \u5C31\u80FD\u8BFB\u5230\u522B\u7684\u6587\u4EF6\u3002"],
+  CORS_WILDCARD_CREDENTIALS: ["\u8DE8\u57DF\u8BBE\u7F6E\u8FC7\u5BBD", "\u5141\u8BB8\u4EFB\u4F55\u7F51\u7AD9\u5E26\u7740\u8BBF\u95EE\u8005\u7684\u767B\u5F55\u72B6\u6001\u8C03\u7528\u8FD9\u4E2A\u63A5\u53E3\u3002"],
+  DOM_XSS_UNSANITIZED: ["\u8DE8\u7AD9\u811A\u672C\uFF08XSS\uFF09", "\u6587\u5B57\u6CA1\u6709\u6E05\u6D17\u5C31\u5F53\u6210 HTML \u63D2\u8FDB\u9875\u9762\uFF0C\u91CC\u9762\u7684\u811A\u672C\u4F1A\u5728\u8BBF\u95EE\u8005\u7684\u6D4F\u89C8\u5668\u91CC\u8FD0\u884C\u3002"],
+  WEAK_PASSWORD_HASH: ["\u5BC6\u7801\u54C8\u5E0C\u592A\u5F31", "\u5BC6\u7801\u7528 MD5 \u6216 SHA-1 \u5904\u7406\uFF0C\u4E00\u65E6\u6CC4\u9732\u51E0\u5206\u949F\u5C31\u80FD\u7834\u89E3\u3002"],
+  HARDCODED_JWT_SECRET: ["\u7B7E\u540D\u5BC6\u94A5\u5199\u5728\u4EE3\u7801\u91CC", "\u767B\u5F55\u7B7E\u540D\u7528\u7684\u5BC6\u94A5\u5199\u5728\u4EE3\u7801\u91CC\uFF0C\u770B\u5230\u4EE3\u7801\u7684\u4EBA\u5C31\u80FD\u4F2A\u9020\u767B\u5F55\u3002"],
+  UNAUTHENTICATED_MUTATION_ROUTE: ["\u6539\u6570\u636E\u7684\u63A5\u53E3\u6CA1\u6709\u767B\u5F55\u68C0\u67E5", "\u8FD9\u4E2A\u63A5\u53E3\u4F1A\u6539\u52A8\u6570\u636E\uFF0C\u9644\u8FD1\u6CA1\u6709\u627E\u5230\u767B\u5F55\u6216\u6743\u9650\u68C0\u67E5\u3002"],
+  CLIENT_EXPOSED_SECRET: ["\u5BC6\u94A5\u4F1A\u6253\u5305\u8FDB\u7F51\u9875", "\u5E26\u8FD9\u4E2A\u524D\u7F00\u7684\u53D8\u91CF\u4F1A\u88AB\u5199\u8FDB\u7F51\u9875\u4EE3\u7801\uFF0C\u6BCF\u4E2A\u8BBF\u95EE\u8005\u90FD\u770B\u5F97\u5230\u3002"],
+  TLS_VERIFICATION_DISABLED: ["\u5173\u6389\u4E86\u8BC1\u4E66\u6821\u9A8C", "\u4E0D\u68C0\u67E5\u5BF9\u65B9\u8BC1\u4E66\uFF0C\u7F51\u7EDC\u4E2D\u95F4\u7684\u4EBA\u80FD\u5077\u770B\u548C\u6539\u52A8\u901A\u4FE1\u5185\u5BB9\u3002"],
+  UNSAFE_DESERIALIZATION: ["\u4E0D\u5B89\u5168\u7684\u53CD\u5E8F\u5217\u5316", "\u8FD9\u79CD\u683C\u5F0F\u5728\u8BFB\u53D6\u65F6\u53EF\u4EE5\u6267\u884C\u85CF\u5728\u6570\u636E\u91CC\u7684\u4EE3\u7801\u3002"],
+  OPEN_REDIRECT: ["\u4EFB\u610F\u8DF3\u8F6C", "\u8DF3\u8F6C\u5730\u5740\u53D6\u81EA\u8BF7\u6C42\u53C2\u6570\uFF0C\u5E38\u88AB\u9493\u9C7C\u94FE\u63A5\u5229\u7528\u3002"],
+  WEAK_RANDOM_TOKEN: ["\u4EE4\u724C\u53EF\u4EE5\u88AB\u731C\u5230", "\u7528\u6765\u751F\u6210\u4EE4\u724C\u6216\u9A8C\u8BC1\u7801\u7684\u968F\u673A\u6570\u53EF\u4EE5\u9884\u6D4B\u3002"],
+  DEBUG_MODE_ENABLED: ["\u8C03\u8BD5\u6A21\u5F0F\u6CA1\u5173", "Flask \u8C03\u8BD5\u5668\u4F1A\u8BA9\u770B\u5230\u62A5\u9519\u9875\u7684\u4EBA\u5728\u670D\u52A1\u5668\u4E0A\u6267\u884C\u4EE3\u7801\u3002"]
+};
+function sastText(f, locale) {
+  const fix = f.remediationDiff;
+  if (locale === "en") return { title: f.title, message: f.message, fix };
+  const [title, message] = SAST_ZH[f.ruleId];
+  const rule = SAST_RULES[f.ruleId];
+  const tail = f.source ? `\u5185\u5BB9\u6765\u81EA ${f.source}\u3002` : f.severity === "medium" && rule.severity !== "medium" ? "\u6CA1\u6709\u8FFD\u5230\u53D8\u91CF\u7684\u6765\u5386\uFF0C\u8BF7\u4EBA\u5DE5\u786E\u8BA4\u3002" : "";
+  return { title, message: message + tail, fix };
+}
+function secretText(f, locale) {
+  if (locale === "en") return { title: f.secretType, message: f.message, fix: f.remediation };
+  const title = f.secretType.replace("Password in Connection URL", "\u8FDE\u63A5\u5730\u5740\u91CC\u7684\u5BC6\u7801").replace("Private Key (PEM)", "\u79C1\u94A5\u6587\u4EF6\u5185\u5BB9").replace("PKCS#12 Key File", "PKCS#12 \u79C1\u94A5\u6587\u4EF6").replace(/^Hardcoded Credential/, "\u5199\u5728\u4EE3\u7801\u91CC\u7684\u51ED\u8BC1").replace(/^\.env Secret/, ".env \u91CC\u7684\u5BC6\u94A5");
+  const revoke = "\u5148\u5230\u670D\u52A1\u5546\u540E\u53F0\u4F5C\u5E9F\u5E76\u6362\u4E00\u628A\u65B0\u7684\uFF0C\u518D\u6539\u6210\u4ECE\u73AF\u5883\u53D8\u91CF\u8BFB\u53D6\u3002\u53EA\u5220\u4EE3\u7801\u4E0D\u591F\uFF0C\u522B\u4EBA\u53EF\u80FD\u5DF2\u7ECF\u770B\u5230\u4E86\u3002";
+  if (f.commit) return { title, message: "\u73B0\u5728\u7684\u4EE3\u7801\u91CC\u5DF2\u7ECF\u6CA1\u6709\uFF0C\u4F46 Git \u5386\u53F2\u91CC\u8FD8\u5728\uFF0C\u80FD\u514B\u9686\u4ED3\u5E93\u7684\u4EBA\u90FD\u770B\u5F97\u5230\u3002", fix: "\u5148\u5230\u670D\u52A1\u5546\u540E\u53F0\u4F5C\u5E9F\u8FD9\u628A\u5BC6\u94A5\uFF0C\u518D\u8003\u8651\u7528 git filter-repo \u6E05\u7406\u5386\u53F2\u3002" };
+  if (f.place === "ignored") return { title, message: "\u8FD9\u4E2A\u6587\u4EF6\u5DF2\u88AB .gitignore \u5FFD\u7565\uFF0C\u4E0D\u4F1A\u8DDF\u7740\u4ED3\u5E93\u63D0\u4EA4\u3002", fix: "\u786E\u8BA4\u6253\u5305\u548C\u90E8\u7F72\u65F6\u4E0D\u4F1A\u5E26\u4E0A\u5B83\u3002" };
+  if (f.place === "test" && f.severity !== "low") return { title, message: "\u5199\u5728\u6D4B\u8BD5\u3001\u793A\u4F8B\u6216\u6587\u6863\u91CC\uFF0C\u4F46\u6837\u5B50\u548C\u771F\u7684\u5BC6\u94A5\u4E00\u6837\uFF0C\u7167\u6837\u4F1A\u8DDF\u7740\u4EE3\u7801\u516C\u5F00\u3002", fix: `\u662F\u771F\u7684\u5C31${revoke}\u662F\u5047\u7684\u5C31\u5728\u8FD9\u4E00\u884C\u52A0\u6CE8\u91CA shipshield:allow\u3002` };
+  if (f.place === "test") return { title, message: "\u51FA\u73B0\u5728\u6D4B\u8BD5\u3001\u793A\u4F8B\u6216\u6587\u6863\u91CC\uFF0C\u591A\u534A\u662F\u5047\u7684\u3002", fix: "\u5982\u679C\u662F\u771F\u7684\u5C31\u4F5C\u5E9F\uFF1B\u662F\u5047\u7684\u53EF\u4EE5\u5728\u8FD9\u4E00\u884C\u52A0\u6CE8\u91CA shipshield:allow\u3002" };
+  if (f.severity === "low") return { title, message: "\u591A\u534A\u662F\u7ED9\u7F51\u9875\u6216\u672C\u673A\u7528\u7684\uFF0C\u672C\u6765\u5C31\u4F1A\u516C\u5F00\u3002", fix: "\u786E\u8BA4\u5B83\u9650\u5236\u4E86\u6765\u6E90\u7F51\u7AD9\u548C\u53EF\u7528\u7684\u63A5\u53E3\uFF0C\u6216\u53EA\u5728\u672C\u673A\u6709\u6548\u3002" };
+  return { title, message: "\u4F1A\u8DDF\u7740\u4EE3\u7801\u4E00\u8D77\u53D1\u5E03\uFF0C\u770B\u5230\u4EE3\u7801\u7684\u4EBA\u90FD\u80FD\u7528\u5B83\u3002", fix: revoke };
+}
+function depText(f, locale) {
+  const zh = locale === "zh";
+  switch (f.ruleId) {
+    case "SLOPSQUATTING_TYPOSQUAT":
+      return zh ? { title: `\u5305\u540D\u5F88\u50CF ${f.similarTo}`, message: `\u300C${f.packageName}\u300D\u548C\u5E38\u7528\u5305\u300C${f.similarTo}\u300D\u53EA\u5DEE\u4E00\u70B9\uFF0C\u4F46\u4E0D\u662F\u540C\u4E00\u4E2A\u5305\u3002`, fix: `\u60F3\u88C5\u7684\u662F\u300C${f.similarTo}\u300D\u5C31\u6539\u540D\u91CD\u88C5\uFF1B\u786E\u5B9A\u6CA1\u5199\u9519\uFF0C\u5148\u5230\u4ED3\u5E93\u9875\u9762\u770B\u770B\u5B83\u7684\u6765\u5386\u3002` } : { title: `Name looks like ${f.similarTo}`, message: f.message, fix: f.remediation };
+    case "KNOWN_SLOPSQUAT_PATTERN":
+      return zh ? { title: "AI \u5E38\u7F16\u9020\u7684\u5305\u540D", message: `\u300C${f.packageName}\u300D\u662F AI \u52A9\u624B\u53CD\u590D\u7F16\u9020\u8FC7\u7684\u5305\u540D\uFF0C\u6216\u8005\u662F\u540C\u4E00\u79CD\u8D77\u540D\u5957\u8DEF\u3002`, fix: "\u5230\u4ED3\u5E93\u9875\u9762\u786E\u8BA4\u5B83\u5B58\u5728\u3001\u8C01\u5728\u7EF4\u62A4\u3001\u6E90\u7801\u5728\u54EA\uFF1B\u8BF4\u4E0D\u6E05\u5C31\u5220\u6389\u3002" } : { title: "Name AI assistants invent", message: f.message, fix: f.remediation };
+    case "RISKY_INSTALL_HOOK":
+      return zh ? { title: "\u5B89\u88C5\u65F6\u81EA\u52A8\u4E0B\u8F7D\u5E76\u6267\u884C\u811A\u672C", message: `npm install \u65F6\u4F1A\u81EA\u52A8\u8FD0\u884C ${f.versionSpec}\uFF0C\u91CC\u9762\u5728\u4E0B\u8F7D\u6216\u89E3\u7801\u4EE3\u7801\u5E76\u6267\u884C\u3002`, fix: `\u4ECE scripts.${f.versionSpec} \u91CC\u5220\u6389\uFF1B\u5220\u6389\u4E4B\u524D\u7528 --ignore-scripts \u5B89\u88C5\u3002` } : { title: "Install script runs downloaded code", message: f.message, fix: f.remediation };
+    case "UNPINNED_DEP_URL": {
+      const any = /^(?:\*|latest|next|x)?$/i.test(f.versionSpec.trim());
+      return zh ? { title: any ? "\u6CA1\u6709\u9650\u5B9A\u7248\u672C" : "\u6765\u6E90\u6CA1\u6709\u9501\u5B9A", message: any ? `\u300C${f.packageName}\u300D\u63A5\u53D7\u4EFB\u4F55\u7248\u672C\uFF0C\u4E5F\u6CA1\u6709\u9501\u6587\u4EF6\u56FA\u5B9A\u4E0B\u6765\u3002` : `\u300C${f.packageName}\u300D\u76F4\u63A5\u4ECE ${f.versionSpec} \u5B89\u88C5\uFF0C\u90A3\u8FB9\u7684\u5185\u5BB9\u968F\u65F6\u53EF\u80FD\u53D8\u3002`, fix: "\u6539\u7528\u5B98\u65B9\u4ED3\u5E93\u91CC\u7684\u6B63\u5F0F\u7248\u672C\uFF0C\u6216\u5199\u4E0A\u5B8C\u6574\u7684\u63D0\u4EA4\u53F7\uFF0C\u5E76\u63D0\u4EA4\u9501\u6587\u4EF6\u3002" } : { title: any ? "No version limit" : "Source is not pinned", message: f.message, fix: f.remediation };
+    }
+    case "NOT_IN_LOCKFILE":
+      return zh ? { title: "\u9501\u6587\u4EF6\u91CC\u6CA1\u6709\u8FD9\u4E2A\u5305", message: `\u6E05\u5355\u91CC\u5199\u4E86\u300C${f.packageName}\u300D\uFF0C\u9501\u6587\u4EF6\u91CC\u5374\u6CA1\u6709\uFF0C\u8BF4\u660E\u4ECE\u6765\u6CA1\u6709\u771F\u6B63\u88C5\u8FC7\u3002AI \u7F16\u9020\u7684\u5305\u540D\u5C31\u662F\u8FD9\u4E2A\u6837\u5B50\u3002`, fix: "\u5148\u786E\u8BA4\u8FD9\u4E2A\u5305\u5B58\u5728\u3001\u5E76\u4E14\u662F\u4F60\u8981\u7684\uFF0C\u518D\u91CD\u65B0\u5B89\u88C5\u6765\u66F4\u65B0\u9501\u6587\u4EF6\u3002" } : { title: "Missing from the lockfile", message: f.message, fix: f.remediation };
+    case "UNKNOWN_PACKAGE": {
+      const all = f.packages ?? [f.packageName];
+      const scoped = all.some((name) => name.startsWith("@"));
+      return zh ? { title: "\u5E38\u7528\u5305\u6E05\u5355\u91CC\u6CA1\u6709\uFF0C\u5B89\u88C5\u524D\u5148\u786E\u8BA4\u5B83\u771F\u7684\u5B58\u5728", message: `${all.slice(0, 10).map((name) => `\u300C${name}\u300D`).join("")}${all.length > 10 ? `\u7B49 ${all.length} \u4E2A` : ""}\u4E0D\u5728\u79BB\u7EBF\u6E05\u5355\u91CC\uFF0C\u9501\u6587\u4EF6\u91CC\u6CA1\u6709\uFF0C\u672C\u673A\u4E5F\u6CA1\u88C5\u3002\u5305\u540D\u6CA1\u6709\u62FF\u5230\u7F51\u4E0A\u53BB\u67E5\uFF0C\u5224\u65AD\u4E0D\u4E86\u5B83\u4EEC\u5B58\u4E0D\u5B58\u5728\uFF1BAI \u6709\u65F6\u4F1A\u7F16\u9020\u5305\u540D\u3002`, fix: `\u5230\u4ED3\u5E93\u9875\u9762\u786E\u8BA4\u5B83\u5B58\u5728\u3001\u8C01\u5728\u7EF4\u62A4\u3001\u6E90\u7801\u5728\u54EA\uFF0C\u518D\u5B89\u88C5\u3002${scoped ? "\u5E26\u7EC4\u7EC7\u540D\u7684\uFF08@\u516C\u53F8/\u5305\uFF09\u5982\u679C\u662F\u4F60\u4EEC\u516C\u53F8\u7684\u79C1\u6709\u5305\uFF0C\u53EF\u4EE5\u4E0D\u7BA1\u3002" : ""}` } : { title: "Not in the list of widely used packages: confirm it exists before installing", message: f.message, fix: f.remediation };
+    }
+    case "LOCKFILE_FOREIGN_SOURCE":
+      return zh ? { title: "\u9501\u6587\u4EF6\u91CC\u6709\u522B\u5904\u7684\u4E0B\u8F7D\u5730\u5740", message: `\u300C${f.packageName}\u300D\u4E0D\u4ECE\u5B98\u65B9\u4ED3\u5E93\u4E0B\u8F7D\uFF0C\u5176\u4ED6\u5305\u51E0\u4E4E\u90FD\u662F\u3002`, fix: "\u67E5\u6E05\u662F\u8C01\u6539\u7684\uFF1B\u6CA1\u4EBA\u6545\u610F\u6539\u8FC7\uFF0C\u5C31\u91CD\u65B0\u751F\u6210\u9501\u6587\u4EF6\u3002" } : { title: "Lockfile downloads from elsewhere", message: f.message, fix: f.remediation };
+  }
+}
+function licenseText(f, locale) {
+  const zh = locale === "zh";
+  const dev = f.dev ? "\u5B83\u662F\u53EF\u9009\u4F9D\u8D56\u6216\u53EA\u5728\u5F00\u53D1\u65F6\u7528\uFF0C\u5217\u51FA\u6765\u4F9B\u53C2\u8003\u3002" : "";
+  const latest = f.latest ? "\u8FD9\u662F\u6700\u65B0\u7248\u7684\u8BB8\u53EF\u8BC1\uFF0C\u4F60\u7528\u7684\u7248\u672C\u53EF\u80FD\u4E0D\u540C\uFF0C\u88C5\u597D\u4F9D\u8D56\u540E\u518D\u67E5\u4E00\u6B21\u5C31\u80FD\u786E\u5B9A\u3002" : "";
+  const [en, title, message, fix] = {
+    COPYLEFT_CONTAMINATION: /^(?:AGPL|SSPL)/.test(f.licenseId) ? ["License forces you to publish source", "\u8BB8\u53EF\u8BC1\u8981\u6C42\u516C\u5F00\u6E90\u7801", `\u300C${f.packageName}\u300D\u7528\u7684\u662F ${f.licenseId}\uFF1A\u5C31\u7B97\u53EA\u5728\u7EBF\u63D0\u4F9B\u670D\u52A1\uFF0C\u4E5F\u8981\u516C\u5F00\u4F60\u7684\u6E90\u7801\u3002\u4F60\u7684\u9879\u76EE\u662F ${f.projectLicense}\u3002`, "\u6362\u4E00\u4E2A\u5305\uFF0C\u6216\u5411\u4F5C\u8005\u4E70\u5546\u4E1A\u6388\u6743\uFF0C\u6216\u628A\u9879\u76EE\u4E5F\u6539\u6210\u8FD9\u4E2A\u8BB8\u53EF\u8BC1\u3002"] : ["License spreads to your project", "\u8BB8\u53EF\u8BC1\u4F1A\u4F20\u67D3", `\u300C${f.packageName}\u300D\u7528\u7684\u662F ${f.licenseId}\uFF1A\u548C\u5B83\u4E00\u8D77\u5206\u53D1\u7684\u7A0B\u5E8F\u8981\u7528\u540C\u6837\u7684\u8BB8\u53EF\u8BC1\u3002\u4F60\u7684\u9879\u76EE\u662F ${f.projectLicense}\u3002`, "\u6362\u6210 MIT \u6216 Apache-2.0 \u7684\u5305\uFF0C\u6216\u5411\u4F5C\u8005\u8981\u5546\u4E1A\u6388\u6743\u3002"],
+    NON_COMMERCIAL_LICENSE: ["License restricts commercial use", "\u8BB8\u53EF\u8BC1\u9650\u5236\u5546\u7528", `\u300C${f.packageName}\u300D\u7528\u7684\u662F ${f.licenseId}\uFF0C\u5BF9\u5546\u4E1A\u4F7F\u7528\u6709\u9650\u5236\u3002`, "\u5546\u7528\u524D\u5148\u770B\u6E05\u6761\u6B3E\uFF0C\u6216\u6362\u6210\u5F00\u6E90\u8BB8\u53EF\u8BC1\u7684\u5305\u3002"],
+    WEAK_COPYLEFT_NOTICE: ["Publish changes to this package", "\u6539\u52A8\u8FD9\u4E2A\u5305\u8981\u516C\u5F00", `\u300C${f.packageName}\u300D\u7528\u7684\u662F ${f.licenseId}\uFF1A\u53EF\u4EE5\u653E\u5FC3\u7528\uFF0C\u4F46\u6539\u4E86\u5B83\u672C\u8EAB\u7684\u4EE3\u7801\u8981\u516C\u5F00\u3002`, "\u4FDD\u7559\u5B83\u7684\u8BB8\u53EF\u8BC1\u6587\u672C\uFF1B\u6CA1\u6709\u6539\u8FC7\u5B83\u5C31\u4E0D\u7528\u505A\u522B\u7684\u3002"],
+    UNLICENSED_DEPENDENCY: ["Package gives no permission", "\u6CA1\u6709\u6388\u6743\u4F7F\u7528", `\u300C${f.packageName}\u300D\u6807\u660E\u6CA1\u6709\u6388\u6743\u4EFB\u4F55\u4EBA\u4F7F\u7528\u3002`, "\u62FF\u5230\u4E66\u9762\u8BB8\u53EF\uFF0C\u6216\u6362\u4E00\u4E2A\u5305\u3002"]
+  }[f.ruleId];
+  return zh ? { title, message: message + dev + latest, fix } : { title: en, message: f.message, fix: f.remediation };
+}
+
 // web/page.ts
 var OWN_ACCOUNT_TEXT = {
   zh: {
-    "feature.scan": "\u5168\u7EF4\u5EA6\u53D1\u7248\u524D\u4EE3\u7801\u5B89\u5168\u5BA1\u8BA1\uFF08\u8131\u654F\u5BC6\u94A5\u3001\u4F9B\u5E94\u94FE\u5E7B\u89C9\u5305\u3001CWE SAST \u4E0E SBOM \u5408\u89C4\uFF09",
-    "featureName.scan": "\u53D1\u7248\u5B89\u5168\u95E8\u7981",
-    "feature.secrets": "\u6B63\u5219 + Shannon \u71B5\u5BC6\u94A5\u626B\u63CF\uFF08\u5F3A\u5236 <first4>**** \u8131\u654F\u96F6\u6CC4\u9732\uFF09",
-    "featureName.secrets": "\u5BC6\u94A5\u8131\u654F\u5BA1\u8BA1",
-    "feature.deps": "AI \u5E7B\u89C9\u5305 Levenshtein \u68C0\u6D4B\u3001\u5B89\u88C5\u94A9\u5B50\u5BA1\u8BA1\u4E0E CycloneDX 1.5 SBOM \u5BFC\u51FA",
-    "featureName.deps": "\u4F9B\u5E94\u94FE\u4E0E\u8BB8\u53EF\u8BC1\u5408\u89C4",
-    "perk.secrets": "AWS / OpenAI / Anthropic / GitHub / PEM \u5BC6\u94A5\u5F3A\u5236 <first4>**** \u8131\u654F\u62E6\u622A",
-    "perk.supply": "AI \u5E7B\u89C9\u5305 (Slopsquatting) \u62FC\u5199\u4EFF\u5192\u4E0E\u5371\u9669\u5B89\u88C5\u811A\u672C\u963B\u65AD",
-    "perk.sast": "CWE \u6620\u5C04\u89C4\u5219\u5BA1\u8BA1\uFF08SQLi / \u547D\u4EE4\u6CE8\u5165 / SSRF / \u8DEF\u5F84\u7A7F\u8D8A / \u786C\u7F16\u7801 JWT\uFF09",
+    "feature.scan": "\u53D1\u7248\u524D\u5168\u9762\u68C0\u67E5\uFF1A\u5BC6\u94A5\u6CC4\u9732\u3001\u53EF\u7591\u4F9D\u8D56\u3001\u4EE3\u7801\u6F0F\u6D1E\u548C\u8BB8\u53EF\u8BC1",
+    "featureName.scan": "\u53D1\u7248\u524D\u68C0\u67E5",
+    "feature.secrets": "\u68C0\u67E5\u4EE3\u7801\u3001\u6682\u5B58\u533A\u548C Git \u5386\u53F2\u91CC\u6709\u6CA1\u6709\u6CC4\u9732\u7684\u5BC6\u94A5\uFF08\u5185\u5BB9\u81EA\u52A8\u906E\u4F4F\uFF09",
+    "featureName.secrets": "\u5BC6\u94A5\u6CC4\u9732\u68C0\u67E5",
+    "feature.deps": "\u68C0\u67E5\u4EFF\u5192\u548C\u53EF\u7591\u7684\u5305\u540D\u3001\u5371\u9669\u7684\u5B89\u88C5\u811A\u672C\u3001\u8BB8\u53EF\u8BC1\uFF0C\u5E76\u5BFC\u51FA SBOM",
+    "featureName.deps": "\u4F9D\u8D56\u548C\u8BB8\u53EF\u8BC1\u68C0\u67E5",
+    "perk.secrets": "\u8BC6\u522B 220 \u591A\u79CD\u670D\u52A1\u7684\u5BC6\u94A5\uFF0C\u5BC6\u7801\u6574\u6BB5\u906E\u4F4F",
+    "perk.supply": "\u627E\u51FA\u4EFF\u5192\u4F9D\u8D56\u3001\u53EF\u80FD\u662F AI \u7F16\u9020\u7684\u5305\u540D\u548C\u5371\u9669\u7684\u5B89\u88C5\u811A\u672C",
+    "perk.sast": "\u8FFD\u8E2A\u8BF7\u6C42\u53C2\u6570\uFF0C\u627E\u51FA SQL \u6CE8\u5165\u3001\u547D\u4EE4\u6CE8\u5165\u3001\u8DEF\u5F84\u7A7F\u8D8A\u7B49\u6F0F\u6D1E\u5E76\u7ED9\u51FA\u6539\u6CD5",
     "perk.once": "\u4E00\u6B21\u4E70\u65AD\u6C38\u4E45\u6709\u6548\uFF0C\u5404\u7F16\u8F91\u5668\u4E0E\u667A\u80FD\u4F53\u91CC\u901A\u7528"
   },
   en: {
-    "feature.scan": "Full pre-flight security audit (redacted secrets, slopsquatting, CWE SAST, SBOM)",
-    "featureName.scan": "Release Security Gate",
-    "feature.secrets": "Regex + Shannon entropy secret scanner with strict <first4>**** redaction",
-    "featureName.secrets": "Redacted Secret Scanner",
-    "feature.deps": "AI slopsquatting detector, lifecycle hook audit & CycloneDX 1.5 SBOM",
-    "featureName.deps": "Supply-Chain & SBOM Gate",
-    "perk.secrets": "Strict <first4>**** secret redaction across keys, PEMs, and .env leaks",
-    "perk.supply": "AI slopsquatting Levenshtein detection & lifecycle hook guard",
-    "perk.sast": "CWE vibe-code SAST rules with remediation diffs",
+    "feature.scan": "Full pre-release check: leaked secrets, suspicious packages, code vulnerabilities, licenses",
+    "featureName.scan": "Release Check",
+    "feature.secrets": "Find leaked secrets in code, staged changes and git history (values stay masked)",
+    "featureName.secrets": "Secret Scanner",
+    "feature.deps": "Check look-alike and suspicious package names, install scripts and licenses; export an SBOM",
+    "featureName.deps": "Dependency & License Check",
+    "perk.secrets": "Keys of 220+ services recognized, passwords fully hidden",
+    "perk.supply": "Finds package names AI made up, look-alikes and risky install scripts",
+    "perk.sast": "Follows request data into SQL, shell and file calls, and shows the fix",
     "perk.once": "One-time purchase \xB7 7-day full refund"
   }
 };
@@ -4018,133 +4350,181 @@ var PERKS = ["perk.secrets", "perk.supply", "perk.sast", "perk.once"];
 var TEXT2 = {
   zh: {
     needPro: "\u514D\u8D39\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u68C0\u67E5\u65B0\u7684\u4EE3\u7801\u9700\u8981\u5F00\u901A Pro\u3002",
-    title: "ShipShield \u2014 \u53D1\u7248\u524D\u4EE3\u7801\u5B89\u5168\u4E0E\u5408\u89C4\u5BA1\u8BA1\u5DE5\u4F5C\u53F0",
-    tryExample: "\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B",
-    copyBrief: "\u590D\u5236 Agent \u7B80\u62A5",
-    workspaceHeading: "\u53D1\u7248\u524D\u5B89\u5168\u4E0E\u5408\u89C4\u5DE5\u4F5C\u53F0",
-    scanBtn: "\u5168\u91CF\u5B89\u5168\u95E8\u7981\u626B\u63CF",
-    secretsBtn: "\u626B\u63CF\u8131\u654F\u5BC6\u94A5",
-    depsBtn: "\u5BA1\u8BA1\u4F9B\u5E94\u94FE\u4E0E SBOM",
-    certBtn: "\u5BFC\u51FA\u5C31\u7EEA\u8BC1\u4E66",
+    title: "ShipShield \u2014 \u53D1\u7248\u524D\u5B89\u5168\u68C0\u67E5",
+    tryExample: "\u770B\u793A\u4F8B",
+    copyBrief: "\u590D\u5236\u4FEE\u590D\u6E05\u5355",
+    workspaceHeading: "\u8981\u68C0\u67E5\u7684\u4EE3\u7801",
+    scanBtn: "\u5F00\u59CB\u68C0\u67E5",
+    scanning: "\u6B63\u5728\u68C0\u67E5\u2026",
+    secretsBtn: "\u53EA\u67E5\u5BC6\u94A5",
+    depsBtn: "\u53EA\u67E5\u4F9D\u8D56",
+    certBtn: "\u751F\u6210\u5E76\u4E0B\u8F7D\u8BC1\u4E66",
     repoLabel: "\u4ED3\u5E93\u8DEF\u5F84",
     licenseLabel: "\u9879\u76EE\u8BB8\u53EF\u8BC1",
-    envLabel: ".env / \u5BC6\u94A5\u914D\u7F6E\u6837\u4F8B",
-    manifestLabel: "package.json / \u4F9D\u8D56\u6E05\u5355",
-    codeLabel: "\u4E1A\u52A1\u8DEF\u7531\u6E90\u7801 (TypeScript / JS / Py)",
-    readinessLabel: "\u53D1\u7248\u5C31\u7EEA\u5206 (Go / No-Go Shield)",
-    kpiSecrets: "\u8131\u654F\u5BC6\u94A5",
-    kpiSupply: "\u4F9B\u5E94\u94FE\u98CE\u9669",
-    kpiSast: "CWE SAST",
-    kpiLicenses: "\u8BB8\u53EF\u8BC1\u51B2\u7A81",
-    tabSecrets: "\u8131\u654F\u5BC6\u94A5",
-    tabSupply: "\u4F9B\u5E94\u94FE\u5E7B\u89C9\u5305",
-    tabSast: "CWE \u5B89\u5168\u89C4\u5219",
-    tabSbom: "\u8BB8\u53EF\u8BC1\u4E0E CycloneDX SBOM",
-    sbomHeading: "CycloneDX 1.5 SBOM \u6E05\u5355",
-    certHeading: "\u53D1\u7248\u5C31\u7EEA\u8BC1\u4E66\uFF08.shipshield/certificate.md\uFF09",
-    briefHeading: "\u667A\u80FD\u4F53\u7B80\u62A5\uFF08<shipshield_brief>\uFF09",
-    noneSecrets: "\u672A\u68C0\u6D4B\u5230\u660E\u6587\u5BC6\u94A5\u6216\u9AD8\u71B5\u51ED\u8BC1\u6CC4\u9732\u3002",
-    noneSupply: "\u672A\u68C0\u6D4B\u5230 AI \u5E7B\u89C9\u5305\u3001\u672A\u9501\u5B9A URL \u6216\u5371\u9669\u5B89\u88C5\u811A\u672C\u3002",
-    noneSast: "\u672A\u68C0\u6D4B\u5230 CWE \u5B89\u5168\u89C4\u5219\u8FDD\u89C4\u3002",
-    noneLicenses: "\u672A\u68C0\u6D4B\u5230\u4F20\u67D3\u6027\u6216\u975E\u5546\u4E1A\u5F00\u6E90\u8BB8\u53EF\u8BC1\u51B2\u7A81\u3002",
-    copiedBrief: "\u5DF2\u590D\u5236 <shipshield_brief> \u5230\u526A\u8D34\u677F",
-    requestFailed: "\u8BF7\u6C42\u5931\u8D25\uFF1A{reason}",
+    historyLabel: "\u8FDE\u540C Git \u5386\u53F2\u4E00\u8D77\u67E5\u5BC6\u94A5\uFF08\u6162\u4E00\u4E9B\uFF09",
+    pasteHeading: "\u6CA1\u6709\u4ED3\u5E93\uFF1F\u7C98\u8D34\u5185\u5BB9\u6216\u5BFC\u5165\u6587\u4EF6",
+    envLabel: ".env \u6216\u914D\u7F6E\u6587\u4EF6",
+    manifestLabel: "package.json",
+    codeLabel: "\u4EE3\u7801\uFF08TypeScript / JavaScript\uFF09",
+    readinessLabel: "\u53D1\u7248\u5C31\u7EEA\u5206\uFF0870 \u5206\u8D77\u653E\u884C\uFF09",
+    kpiSecrets: "\u5BC6\u94A5\u6CC4\u9732",
+    kpiSupply: "\u53EF\u7591\u4F9D\u8D56",
+    kpiSast: "\u4EE3\u7801\u6F0F\u6D1E",
+    kpiLicenses: "\u8BB8\u53EF\u8BC1",
+    kpiBlock: "{n} \u9879\u62E6\u53D1\u7248",
+    tabSecrets: "\u5BC6\u94A5\u6CC4\u9732",
+    tabSupply: "\u53EF\u7591\u4F9D\u8D56",
+    tabSast: "\u4EE3\u7801\u6F0F\u6D1E",
+    tabSbom: "\u8BB8\u53EF\u8BC1\u4E0E SBOM",
+    sbomHeading: "\u8F6F\u4EF6\u7269\u6599\u6E05\u5355\uFF08CycloneDX 1.5\uFF09",
+    sbomCut: "\u2026\u2026 \u5185\u5BB9\u8F83\u957F\uFF0C\u8FD9\u91CC\u53EA\u663E\u793A\u5F00\u5934\u3002\u70B9\u201C\u4E0B\u8F7D SBOM\u201D\u62FF\u5B8C\u6574\u6587\u4EF6\u3002",
+    certHeading: "\u53D1\u7248\u8BC1\u4E66",
+    briefHeading: "\u7ED9\u667A\u80FD\u4F53\u7684\u4FEE\u590D\u6E05\u5355",
+    briefPlaceholder: "\u68C0\u67E5\u540E\u5728\u8FD9\u91CC\u751F\u6210\uFF0C\u590D\u5236\u7ED9\u667A\u80FD\u4F53\u5C31\u80FD\u7167\u7740\u6539\u3002",
+    certPlaceholder: "\u70B9\u201C\u751F\u6210\u5E76\u4E0B\u8F7D\u8BC1\u4E66\u201D\u540E\u663E\u793A\u5728\u8FD9\u91CC\u3002",
+    noneSecrets: "\u6CA1\u6709\u53D1\u73B0\u6CC4\u9732\u7684\u5BC6\u94A5\u3002",
+    noneSupply: "\u6CA1\u6709\u53D1\u73B0\u53EF\u7591\u7684\u5305\u540D\u3001\u6CA1\u9501\u5B9A\u7684\u6765\u6E90\u6216\u5371\u9669\u7684\u5B89\u88C5\u811A\u672C\u3002",
+    noneSast: "\u6CA1\u6709\u53D1\u73B0\u4EE3\u7801\u6F0F\u6D1E\u3002",
+    noneLicenses: "\u6CA1\u6709\u53D1\u73B0\u8BB8\u53EF\u8BC1\u51B2\u7A81\u3002",
+    go: "\u53EF\u4EE5\u53D1\u5E03",
+    noGo: "\u5148\u522B\u53D1\u5E03",
+    sumGo: "\u6CA1\u6709\u62E6\u53D1\u7248\u7684\u95EE\u9898\u3002",
+    sumNoGo: "\u6709 {n} \u4E2A\u95EE\u9898\u62E6\u53D1\u7248\uFF1A{list}\u3002",
+    sumOther: "\u53E6\u6709 {n} \u6761\u9700\u8981\u6838\u5BF9\u6216\u4EC5\u4F9B\u53C2\u8003\u3002",
+    sumIncomplete: "\u6709\u5185\u5BB9\u6CA1\u6709\u68C0\u67E5\u5230\uFF0C\u7ED3\u8BBA\u4E0D\u5B8C\u6574\uFF0C\u6240\u4EE5\u4E0D\u653E\u884C\u3002",
+    sumSecrets: "\u67E5\u4E86 {files} \u4E2A\u6587\u4EF6\uFF0C\u53D1\u73B0 {n} \u5904\u5BC6\u94A5\uFF0C\u5176\u4E2D {b} \u5904\u62E6\u53D1\u7248\u3002",
+    sumDeps: "\u5171 {n} \u4E2A\u4F9D\u8D56\uFF0C\u5176\u4E2D\u76F4\u63A5\u4F9D\u8D56 {d} \u4E2A\uFF1B\u53EF\u7591\u4F9D\u8D56 {s} \u6761\uFF0C\u8BB8\u53EF\u8BC1 {l} \u6761\u3002",
+    copiedBrief: "\u4FEE\u590D\u6E05\u5355\u5DF2\u590D\u5236",
+    requestFailed: "\u68C0\u67E5\u6CA1\u6709\u5B8C\u6210\uFF1A{reason}",
     pathNotFound: "\u76EE\u5F55\u4E0D\u5B58\u5728\uFF1A{path}",
-    nothingToScan: "\u6CA1\u6709\u53EF\u626B\u63CF\u7684\u5185\u5BB9\uFF080 \u4E2A\u6587\u4EF6\uFF09\uFF0C\u65E0\u6CD5\u7ED9\u51FA GO / NO-GO \u7ED3\u8BBA",
-    scanFirst: "\u8BF7\u5148\u8FD0\u884C\u626B\u63CF\uFF0C\u518D\u590D\u5236\u7B80\u62A5",
-    notScanned: "\u672A\u626B\u63CF",
+    nothingToScan: "\u6CA1\u6709\u53EF\u4EE5\u68C0\u67E5\u7684\u5185\u5BB9\uFF080 \u4E2A\u6587\u4EF6\uFF09\uFF0C\u6240\u4EE5\u6CA1\u6709\u7ED3\u8BBA",
+    scanFirst: "\u8BF7\u5148\u68C0\u67E5\u4E00\u6B21\uFF0C\u518D\u590D\u5236\u4FEE\u590D\u6E05\u5355",
+    notScanned: "\u672A\u68C0\u67E5",
     notChecked: "\u8FD8\u6CA1\u68C0\u67E5\u8FD9\u4E00\u9879\u3002",
     noManifest: "\u6CA1\u6709\u4F9D\u8D56\u6E05\u5355\uFF08package.json\u3001requirements.txt\u3001pyproject.toml\u3001go.mod\uFF09\uFF0C\u8FD9\u4E00\u9879\u6CA1\u6709\u68C0\u67E5\u3002",
-    noSource: "\u6CA1\u6709\u6E90\u7801\u6587\u4EF6\uFF08.ts / .js / .py / .go\uFF09\uFF0CCWE \u89C4\u5219\u6CA1\u6709\u68C0\u67E5\u4EFB\u4F55\u4E1C\u897F\u3002",
-    needInput: "\u8BF7\u5148\u586B\u5199\u4ED3\u5E93\u8DEF\u5F84\uFF08Repo path\uFF09\u3001\u5BFC\u5165\u6587\u4EF6\uFF0C\u6216\u5728\u4E0B\u9762\u7684\u6846\u91CC\u7C98\u8D34\u5185\u5BB9\u3002",
-    tooLarge: "\u5BFC\u5165\u548C\u7C98\u8D34\u7684\u5185\u5BB9\u8D85\u8FC7 900 KB\u3002\u8BF7\u6539\u7528\u4ED3\u5E93\u8DEF\u5F84\u626B\u63CF\u3002",
+    noSource: "\u6CA1\u6709\u6E90\u7801\u6587\u4EF6\uFF08.ts\u3001.js\u3001.vue\u3001.py\u3001.go\uFF09\uFF0C\u8FD9\u4E00\u9879\u6CA1\u6709\u68C0\u67E5\u3002",
+    needInput: "\u8BF7\u5148\u586B\u5199\u4ED3\u5E93\u8DEF\u5F84\uFF0C\u6216\u5728\u4E0B\u9762\u7C98\u8D34\u5185\u5BB9\u3001\u5BFC\u5165\u6587\u4EF6\u3002",
+    tooLarge: "\u5BFC\u5165\u548C\u7C98\u8D34\u7684\u5185\u5BB9\u8D85\u8FC7 900 KB\u3002\u8BF7\u6539\u586B\u4ED3\u5E93\u8DEF\u5F84\u3002",
     binaryFile: "{name} \u4E0D\u662F\u6587\u672C\u6587\u4EF6\uFF0C\u6CA1\u6709\u52A0\u5165\u3002",
-    importLabel: "\u5BFC\u5165\u8981\u626B\u63CF\u7684\u6587\u4EF6\uFF08\u4E5F\u53EF\u4EE5\u62D6\u8FDB\u6765\uFF09",
+    importLabel: "\u9009\u62E9\u6587\u4EF6",
+    importHint: "\u4E5F\u53EF\u4EE5\u628A\u6587\u4EF6\u62D6\u5230\u8FD9\u91CC",
     clearFiles: "\u6E05\u7A7A\u5DF2\u5BFC\u5165\u6587\u4EF6",
     licensePlaceholder: "\u81EA\u52A8\u8BC6\u522B",
-    coverRepo: "\u5DF2\u626B\u63CF {path} \u4E0B\u7684 {n} \u4E2A\u6587\u4EF6\uFF08node_modules\u3001dist\u3001build \u7B49\u751F\u6210\u76EE\u5F55\u548C\u975E\u6587\u672C\u6587\u4EF6\u4E0D\u626B\uFF09\u3002",
-    coverInline: "\u53EA\u626B\u63CF\u4E86\u4F60\u5BFC\u5165\u6216\u7C98\u8D34\u7684 {n} \u4E2A\u6587\u4EF6\u3002",
-    coverRepoIgnored: "\u4ED3\u5E93\u8DEF\u5F84\u6CA1\u6709\u626B\u63CF\uFF1A\u6E05\u7A7A\u5BFC\u5165\u548C\u7C98\u8D34\u6846\u540E\u624D\u4F1A\u626B\u4ED3\u5E93\u3002",
-    coverSkipped: "\u6709 {n} \u4E2A\u6587\u4EF6\u6CA1\u626B\u5230\uFF0C\u7ED3\u8BBA\u4E0D\u5B8C\u6574\u3001\u4E0D\u7ED9 GO\uFF1A{list}",
-    licenseBasis: "\u6309\u9879\u76EE\u8BB8\u53EF\u8BC1 {license} \u5224\u65AD\uFF08\u6765\u81EA{source}\uFF09\u3002",
-    source_given: "\u4E0A\u9762\u586B\u5199\u7684\u503C",
-    "source_package.json": " package.json",
-    "source_LICENSE file": " LICENSE \u6587\u4EF6",
-    source_assumed: "\uFF1A\u9879\u76EE\u6CA1\u6709\u58F0\u660E\u8BB8\u53EF\u8BC1\uFF0C\u6309 MIT \u5047\u5B9A",
-    unknownLicenses: "\u6CE8\u610F\uFF1A{total} \u4E2A\u4F9D\u8D56\u91CC\u6709 {n} \u4E2A\u8BB8\u53EF\u8BC1\u672A\u77E5\uFF0C\u6CA1\u6CD5\u5224\u65AD\u5B83\u4EEC\u662F\u5426\u6709\u4F20\u67D3\u98CE\u9669\uFF08\u88C5\u597D\u4F9D\u8D56\u540E\u7528\u4ED3\u5E93\u8DEF\u5F84\u626B\u63CF\u53EF\u8BFB\u5230\uFF09\u3002",
-    downloadSbom: "\u4E0B\u8F7D SBOM\uFF08.json\uFF09",
-    downloadCert: "\u4E0B\u8F7D\u8BC1\u4E66\uFF08.md\uFF09",
-    copyFailed: "\u6D4F\u89C8\u5668\u4E0D\u5141\u8BB8\u5199\u526A\u8D34\u677F\u3002\u7B80\u62A5\u5DF2\u9009\u4E2D\uFF0C\u8BF7\u6309 Ctrl/\u2318 + C\u3002"
+    coverRepo: "\u67E5\u4E86 {path} \u91CC\u7684 {n} \u4E2A\u6587\u4EF6\u3002node_modules\u3001\u88AB .gitignore \u5FFD\u7565\u4E14\u4E0D\u542B\u5BC6\u94A5\u7684\u6587\u4EF6\u3001\u56FE\u7247\u7B49\u975E\u6587\u672C\u6587\u4EF6\u4E0D\u67E5\u3002",
+    coverInline: "\u53EA\u67E5\u4E86\u4F60\u5BFC\u5165\u6216\u7C98\u8D34\u7684 {n} \u4E2A\u6587\u4EF6\u3002",
+    coverHistory: "Git \u5386\u53F2\u4E5F\u67E5\u4E86\u3002",
+    coverRepoIgnored: "\u4ED3\u5E93\u8DEF\u5F84\u6CA1\u6709\u67E5\uFF1A\u6E05\u7A7A\u5BFC\u5165\u548C\u7C98\u8D34\u7684\u5185\u5BB9\u540E\u624D\u4F1A\u67E5\u4ED3\u5E93\u3002",
+    coverSkipped: "\u6709 {n} \u4E2A\u6587\u4EF6\u6CA1\u6709\u67E5\u5230\uFF1A{list}\u3002",
+    coverBroken: "\u8BFB\u4E0D\u51FA\u8FD9\u4E9B\u6587\u4EF6\uFF1A{list}\u3002",
+    coverExcluded: "{n} \u4E2A\u8DEF\u5F84\u6309 .shipshieldignore \u8DF3\u8FC7\u3002",
+    fix: "\u6539\u6CD5",
+    fixExample: "\u6539\u6CD5\uFF08\u793A\u4F8B\u5199\u6CD5\uFF09",
+    more: "\u518D\u663E\u793A {n} \u6761",
+    licenseBasis: "\u6309\u9879\u76EE\u8BB8\u53EF\u8BC1 {license} \u5224\u65AD\uFF08{source}\uFF09\u3002",
+    source_given: "\u4E0A\u9762\u586B\u5199\u7684",
+    "source_package.json": "\u6765\u81EA package.json",
+    "source_pyproject.toml": "\u6765\u81EA pyproject.toml",
+    "source_LICENSE file": "\u6765\u81EA LICENSE \u6587\u4EF6",
+    source_assumed: "\u9879\u76EE\u6CA1\u6709\u58F0\u660E\uFF0C\u6682\u6309\u8FD9\u4E2A\u8BA1\u7B97",
+    unknownLicenses: "{total} \u4E2A\u4F9D\u8D56\u91CC\u6709 {n} \u4E2A\u67E5\u4E0D\u5230\u8BB8\u53EF\u8BC1\uFF0C\u9700\u8981\u4EBA\u5DE5\u786E\u8BA4\u3002\u88C5\u597D\u4F9D\u8D56\u540E\u518D\u67E5\u4E00\u6B21\uFF0C\u901A\u5E38\u80FD\u8865\u4E0A\u3002",
+    downloadSbom: "\u4E0B\u8F7D SBOM",
+    downloadCert: "\u4E0B\u8F7D\u8BC1\u4E66",
+    copyFailed: "\u6D4F\u89C8\u5668\u4E0D\u5141\u8BB8\u5199\u526A\u8D34\u677F\u3002\u6E05\u5355\u5DF2\u9009\u4E2D\uFF0C\u8BF7\u6309 Ctrl/\u2318 + C\u3002"
   },
   en: {
     needPro: "Your free uses are used up. New code needs Pro.",
-    title: "ShipShield \u2014 Code Security, SAST & SBOM Release Gate",
+    title: "ShipShield \u2014 Pre-Release Security Check",
     tryExample: "Try example",
-    copyBrief: "Copy Agent Brief",
-    workspaceHeading: "Pre-Flight Security & Compliance Workspace",
-    scanBtn: "Run Full Gate Scan",
-    secretsBtn: "Audit Secrets",
-    depsBtn: "Audit Supply-Chain & SBOM",
-    certBtn: "Export Certificate",
+    copyBrief: "Copy fix list",
+    workspaceHeading: "Code to check",
+    scanBtn: "Run check",
+    scanning: "Checking\u2026",
+    secretsBtn: "Secrets only",
+    depsBtn: "Dependencies only",
+    certBtn: "Create certificate",
     repoLabel: "Repo path",
     licenseLabel: "Project license",
-    envLabel: ".env / Config Snippet",
-    manifestLabel: "package.json / Manifest",
-    codeLabel: "Route / App Source Code",
-    readinessLabel: "Release Readiness (Go / No-Go Shield)",
+    historyLabel: "Also look for secrets in git history (slower)",
+    pasteHeading: "No repository? Paste content or import files",
+    envLabel: ".env or config file",
+    manifestLabel: "package.json",
+    codeLabel: "Code (TypeScript / JavaScript)",
+    readinessLabel: "Release readiness (70 and above passes)",
     kpiSecrets: "Secrets",
-    kpiSupply: "Supply-Chain",
-    kpiSast: "CWE SAST",
+    kpiSupply: "Packages",
+    kpiSast: "Code",
     kpiLicenses: "Licenses",
-    tabSecrets: "Redacted Secrets",
-    tabSupply: "Supply-Chain Gate",
-    tabSast: "CWE SAST Rules",
-    tabSbom: "Licenses & CycloneDX SBOM",
-    sbomHeading: "CycloneDX 1.5 SBOM",
-    certHeading: "Release Readiness Certificate (.shipshield/certificate.md)",
-    briefHeading: "Agent Brief (<shipshield_brief>)",
-    noneSecrets: "Zero exposed secrets or high-entropy leaks detected.",
-    noneSupply: "Zero AI slopsquatting packages, unpinned URLs, or risky install hooks.",
-    noneSast: "Zero CWE SAST vulnerabilities detected.",
-    noneLicenses: "Zero copyleft or non-commercial license conflicts detected.",
-    copiedBrief: "Copied <shipshield_brief> to clipboard",
-    requestFailed: "Request failed: {reason}",
+    kpiBlock: "{n} blocking",
+    tabSecrets: "Leaked secrets",
+    tabSupply: "Suspicious packages",
+    tabSast: "Code vulnerabilities",
+    tabSbom: "Licenses & SBOM",
+    sbomHeading: "Software bill of materials (CycloneDX 1.5)",
+    sbomCut: "\u2026 Long content, only the beginning is shown. Use \u201CDownload SBOM\u201D for the full file.",
+    certHeading: "Release certificate",
+    briefHeading: "Fix list for your agent",
+    briefPlaceholder: "Filled in after a check. Copy it to your agent to have the problems fixed.",
+    certPlaceholder: "Shown here after you click \u201CCreate certificate\u201D.",
+    noneSecrets: "No leaked secrets found.",
+    noneSupply: "No suspicious package names, unpinned sources or risky install scripts found.",
+    noneSast: "No code vulnerabilities found.",
+    noneLicenses: "No license conflicts found.",
+    go: "Ready to release",
+    noGo: "Do not release yet",
+    sumGo: "Nothing blocks the release.",
+    sumNoGo: "{n} problem(s) block the release: {list}.",
+    sumOther: "{n} more to check or for information.",
+    sumIncomplete: "Some content was not checked, so the result is incomplete and cannot pass.",
+    sumSecrets: "Checked {files} file(s): {n} secret(s), {b} blocking the release.",
+    sumDeps: "{n} package(s), {d} declared directly; {s} suspicious, {l} license note(s).",
+    copiedBrief: "Fix list copied",
+    requestFailed: "The check did not finish: {reason}",
     pathNotFound: "Path not found: {path}",
-    nothingToScan: "Nothing to scan (0 files), so there is no GO / NO-GO verdict",
-    scanFirst: "Run a scan first, then copy the brief",
+    nothingToScan: "Nothing to scan (0 files), so there is no verdict",
+    scanFirst: "Scan first, then copy the fix list",
     notScanned: "NOT SCANNED",
     notChecked: "Not checked yet.",
     noManifest: "Not checked: no dependency manifest (package.json, requirements.txt, pyproject.toml, go.mod).",
-    noSource: "Not checked: no source files (.ts / .js / .py / .go) for the CWE rules.",
-    needInput: "Fill in Repo path, import files, or paste something into the boxes first.",
-    tooLarge: "The imported and pasted content is over 900 KB. Scan it with Repo path instead.",
+    noSource: "Not checked: no source files (.ts, .js, .vue, .py, .go).",
+    needInput: "Fill in Repo path, or paste content or import files below.",
+    tooLarge: "The imported and pasted content is over 900 KB. Fill in Repo path instead.",
     binaryFile: "{name} is not a text file and was not added.",
-    importLabel: "Import files to scan (or drop them here)",
+    importLabel: "Choose files",
+    importHint: "or drop them here",
     clearFiles: "Clear imported files",
     licensePlaceholder: "Auto-detect",
-    coverRepo: "Scanned {n} file(s) under {path} (node_modules, dist, build and other generated folders, and non-text files, are left out).",
-    coverInline: "Scanned only the {n} file(s) you imported or pasted.",
-    coverRepoIgnored: "Repo path was not scanned: clear the imported files and paste boxes to scan it.",
-    coverSkipped: "{n} file(s) were NOT scanned, so the result is incomplete and cannot be GO: {list}",
+    coverRepo: "Checked {n} file(s) in {path}. node_modules, gitignored files without secrets, and non-text files such as images are left out.",
+    coverInline: "Checked only the {n} file(s) you imported or pasted.",
+    coverHistory: "Git history was checked too.",
+    coverRepoIgnored: "Repo path was not checked: clear the imported and pasted content to check it.",
+    coverSkipped: "{n} file(s) were NOT scanned: {list}.",
+    coverBroken: "Could not read: {list}.",
+    coverExcluded: "{n} path(s) skipped by .shipshieldignore.",
+    fix: "Fix",
+    fixExample: "Fix (example)",
+    more: "Show {n} more",
     licenseBasis: "Judged against project license {license} ({source}).",
     source_given: "as typed above",
     "source_package.json": "from package.json",
+    "source_pyproject.toml": "from pyproject.toml",
     "source_LICENSE file": "from the LICENSE file",
     source_assumed: "assumed: the project declares none",
-    unknownLicenses: "Note: {n} of {total} dependencies have an unknown license, so copyleft risk cannot be judged for them (install dependencies and scan with Repo path to read them).",
-    downloadSbom: "Download SBOM (.json)",
-    downloadCert: "Download certificate (.md)",
-    copyFailed: "The browser blocked the clipboard. The brief is selected: press Ctrl/\u2318 + C."
+    unknownLicenses: "{n} of {total} packages have an unknown license: check them by hand. Installing the dependencies and checking again usually fills them in.",
+    downloadSbom: "Download SBOM",
+    downloadCert: "Download certificate",
+    copyFailed: "The browser blocked the clipboard. The list is selected: press Ctrl/\u2318 + C."
   }
 };
 var $2 = (selector) => document.querySelector(selector);
+var toastTimer;
 function showToast(text) {
   const toast = $2("#toast");
   toast.textContent = text;
   toast.hidden = false;
-  window.setTimeout(() => {
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
     toast.hidden = true;
-  }, 3e3);
+  }, Math.min(1e4, Math.max(5e3, text.length * 90)));
 }
 var LOCAL_OPEN_HOSTS = /* @__PURE__ */ new Set(["vscode", "cursor", "antigravity"]);
 function openViaParent(url) {
@@ -4195,7 +4575,7 @@ async function mountAccount(info, appName, signal) {
   const ui = createAccountUi({ strings, locale: info.locale, features: FEATURES, cardAmountCents: info.cardAmountCents });
   const removeMarkup = mountAccountMarkup($2("#account-slot"), PERKS);
   ui.applyI18n(document);
-  const pro = await createPro(host, ui, showToast, { signal });
+  const pro = await createPro(host, ui, showToast, { signal, firstStateMs: 150 });
   mountMoreTools(host, { locale: info.locale, signal });
   signal.addEventListener("abort", () => {
     host.close();
@@ -4213,8 +4593,8 @@ async function mountPage() {
   document.title = t("title");
   $2("#app-name").textContent = info.name;
   $2("#app-version").textContent = info.version;
-  document.querySelectorAll("[data-ss-text]").forEach((el2) => {
-    el2.textContent = t(el2.dataset.ssText);
+  document.querySelectorAll("[data-ss-text]").forEach((el3) => {
+    el3.textContent = t(el3.dataset.ssText);
   });
   const account = info.account ? await mountAccount(info.account, info.name, stop.signal) : void 0;
   const moments = account && createPromoMoments(account.host, { slot: $2("#promo-slot"), form: account.form, labels: promoLabels(locale) });
@@ -4222,20 +4602,32 @@ async function mountPage() {
   stop.signal.addEventListener("abort", () => moments?.dismiss());
   const repoInput = $2("#repo-input");
   const licenseInput = $2("#license-input");
+  const historyInput = $2("#history-input");
   const envInput = $2("#env-input");
   const manifestInput = $2("#manifest-input");
   const codeInput = $2("#code-input");
   const query = new URLSearchParams(window.location.search);
   repoInput.value = query.get("repo") || info.repoPath || "";
   licenseInput.placeholder = t("licensePlaceholder");
+  $2("#agent-brief-output").placeholder = t("briefPlaceholder");
+  $2("#certificate-output").placeholder = t("certPlaceholder");
+  const pasteBox = $2("#paste-box");
+  pasteBox.open = !repoInput.value;
   const picked = /* @__PURE__ */ new Map();
   let scanned = "";
+  let sbomText = "";
+  const showSbom = (text) => {
+    sbomText = text;
+    $2("#sbom-output").value = text.length > 2e5 ? `${text.slice(0, 2e5)}
+${t("sbomCut")}` : text;
+  };
   const setDownloads = () => {
-    $2("#download-sbom").disabled = !$2("#sbom-output").value;
+    $2("#download-sbom").disabled = !sbomText;
     $2("#download-certificate").disabled = !$2("#certificate-output").value;
   };
   function renderUnchecked(id, why) {
     $2(`#kpi-${id}`).textContent = "\u2014";
+    $2(`#block-${id}`).textContent = "";
     renderEmpty($2(`#${id}-list`), why);
   }
   let demoShown = false;
@@ -4249,13 +4641,14 @@ async function mountPage() {
     $2("#gate-badge").className = "pill pill-muted";
     $2("#gate-badge").textContent = t("notScanned");
     $2("#readiness-badge").classList.add("hidden");
-    $2("#score-value").textContent = "-- / 100";
+    $2("#score-value").textContent = "\u2014 / 100";
     $2("#score-meter").style.width = "0%";
     $2("#scan-summary").textContent = "";
     $2("#coverage-note").textContent = "";
     $2("#coverage-note").className = "muted";
     for (const id of ["secrets", "supply", "sast", "licenses"]) renderUnchecked(id, t("notChecked"));
-    for (const id of ["sbom", "certificate", "agent-brief"]) $2(`#${id}-output`).value = "";
+    showSbom("");
+    for (const id of ["certificate", "agent-brief"]) $2(`#${id}-output`).value = "";
     setDownloads();
   }
   const dropStale = (input) => {
@@ -4269,6 +4662,8 @@ async function mountPage() {
   }
   async function postJson(url, payload, feature) {
     if (denied(feature)) return void 0;
+    $2("#toast").hidden = true;
+    setBusy(1);
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -4291,7 +4686,17 @@ async function mountPage() {
     } catch (error) {
       fail(t("requestFailed", { reason: error instanceof Error ? error.message : String(error) }));
       return void 0;
+    } finally {
+      setBusy(-1);
     }
+  }
+  let busy = 0;
+  const BUSY_BUTTONS = ["#btn-scan", "#btn-secrets", "#btn-deps", "#btn-certificate", "#try-example"];
+  function setBusy(change) {
+    busy += change;
+    for (const id of BUSY_BUTTONS) $2(id).disabled = busy > 0;
+    $2("#btn-scan").textContent = t(busy > 0 ? "scanning" : "scanBtn");
+    $2("#content").setAttribute("aria-busy", String(busy > 0));
   }
   function currentPayload() {
     const byPath = /* @__PURE__ */ new Map();
@@ -4310,22 +4715,25 @@ async function mountPage() {
     if (!files.length && !repoPath) return void fail(t("needInput"));
     if (new Blob([JSON.stringify(files)]).size > 900 * 1024) return void fail(t("tooLarge"));
     return {
-      ...files.length > 0 ? { files } : { repoPath },
+      ...files.length > 0 ? { files } : { repoPath, ...historyInput.checked && { includeHistory: true } },
       ...projectLicense && { projectLicense }
     };
   }
-  function renderCoverage(coverage, payload) {
+  function renderCoverage(coverage, payload, broken = []) {
     const note = $2("#coverage-note");
     const parts = [
       payload.repoPath ? t("coverRepo", { n: coverage.scannedFiles, path: payload.repoPath }) : t("coverInline", { n: coverage.scannedFiles })
     ];
+    if (payload.includeHistory) parts.push(t("coverHistory"));
     if (!payload.repoPath && repoInput.value.trim()) parts.push(t("coverRepoIgnored"));
+    if (coverage.excludedCount > 0) parts.push(t("coverExcluded", { n: coverage.excludedCount }));
     if (coverage.skippedCount > 0) {
-      const list = coverage.skipped.slice(0, 5).map((s) => s.path).join(", ");
+      const list = coverage.skipped.slice(0, 5).map((s) => locale === "zh" ? `${s.path}\uFF08${SKIP_TEXT.zh[s.reason]}\uFF09` : `${s.path} (${SKIP_TEXT.en[s.reason]})`).join(locale === "zh" ? "\u3001" : ", ");
       parts.push(t("coverSkipped", { n: coverage.skippedCount, list }));
     }
-    note.className = coverage.skippedCount > 0 ? "coverage-warn" : "muted";
-    note.textContent = parts.join(" ");
+    if (broken.length) parts.push(t("coverBroken", { list: broken.slice(0, 5).join(locale === "zh" ? "\u3001" : ", ") }));
+    note.className = coverage.skippedCount > 0 || broken.length ? "coverage-warn" : "muted";
+    note.textContent = parts.join(locale === "zh" ? "" : " ");
   }
   function renderFileList() {
     $2("#file-list").replaceChildren(
@@ -4365,6 +4773,7 @@ async function mountPage() {
       const active = id === tab;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", String(active));
+      btn.tabIndex = active ? 0 : -1;
       pane.hidden = !active;
     }
   }
@@ -4375,94 +4784,87 @@ async function mountPage() {
     p.textContent = text;
     container.append(p);
   }
+  const blocks = (list, secrets = false) => list.filter((f) => f.severity === "critical" || f.severity === "high" || secrets && f.severity === "medium").length;
+  function setCount(id, list) {
+    const n = blocks(list, id === "secrets");
+    $2(`#kpi-${id}`).textContent = String(list.length);
+    $2(`#block-${id}`).textContent = n ? t("kpiBlock", { n }) : "";
+  }
+  const el2 = (tag, className, text = "") => {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  };
+  const PAGE_SIZE = 50;
+  function renderCards(container, cards) {
+    container.replaceChildren();
+    let shown2 = 0;
+    const more = el2("button", "btn btn-secondary more");
+    more.type = "button";
+    const next = () => {
+      more.remove();
+      for (const card of cards.slice(shown2, shown2 + PAGE_SIZE)) {
+        const box = el2("div", `finding-card ${card.severity}`);
+        const head = el2("div", "finding-head");
+        head.append(el2("span", `chip chip-${card.severity}`, SEVERITY_TEXT[locale][card.severity]), el2("strong", "", card.text.title));
+        if (card.tag) head.append(el2("span", "tag", card.tag));
+        box.append(head, el2("code", "where", card.where), el2("p", "", card.text.message));
+        if (card.diff) {
+          const fix = el2("details", "fix");
+          const diff = el2("pre", "remediation-diff");
+          for (const line of card.text.fix.split("\n")) diff.append(el2("span", line.startsWith("-") ? "del" : line.startsWith("+") ? "add" : "", `${line}
+`));
+          fix.append(el2("summary", "", t("fixExample")), diff);
+          box.append(fix);
+        } else {
+          const fix = el2("p", "fix-line");
+          fix.append(el2("b", "", `${t("fix")}${locale === "zh" ? "\uFF1A" : ": "}`), card.text.fix);
+          box.append(fix);
+        }
+        container.append(box);
+      }
+      shown2 += PAGE_SIZE;
+      if (shown2 < cards.length) {
+        more.textContent = t("more", { n: Math.min(PAGE_SIZE, cards.length - shown2) });
+        container.append(more);
+      }
+    };
+    more.addEventListener("click", next);
+    next();
+  }
   function renderSecretsList(res) {
-    $2("#kpi-secrets").textContent = String(res.findings.length);
+    setCount("secrets", res.findings);
     const list = $2("#secrets-list");
     if (res.findings.length === 0) return renderEmpty(list, t("noneSecrets"));
-    list.replaceChildren();
-    for (const f of res.findings) {
-      const card = document.createElement("div");
-      card.className = `finding-card ${f.severity}`;
-      const head = document.createElement("strong");
-      head.textContent = `[${f.ruleId}] (${f.severity}) ${f.file}:${f.line} \xB7 ${f.redactedPreview}`;
-      const msg = document.createElement("div");
-      msg.textContent = `${f.message} ${f.remediation}`;
-      card.append(head, msg);
-      list.append(card);
-    }
+    renderCards(list, res.findings.map((f) => ({ severity: f.severity, text: secretText(f, locale), where: `${f.file}:${f.line}`, tag: f.redactedPreview })));
   }
   function renderDepsAndLicenses(res) {
-    if (res.manifestsScanned === 0) {
+    if (res.manifestsScanned === 0 && res.dependenciesCount === 0) {
       renderUnchecked("supply", t("noManifest"));
       renderUnchecked("licenses", t("noManifest"));
-      $2("#sbom-output").value = "";
+      showSbom("");
       return setDownloads();
     }
-    $2("#kpi-supply").textContent = String(res.depFindings.length);
-    $2("#kpi-licenses").textContent = String(res.licenseFindings.length);
+    setCount("supply", res.depFindings);
+    setCount("licenses", res.licenseFindings);
     const supplyList = $2("#supply-list");
-    if (res.depFindings.length === 0) {
-      renderEmpty(supplyList, t("noneSupply"));
-    } else {
-      supplyList.replaceChildren();
-      for (const d of res.depFindings) {
-        const card = document.createElement("div");
-        card.className = `finding-card ${d.severity}`;
-        const head = document.createElement("strong");
-        head.textContent = `[${d.ruleId}] (${d.severity}) ${d.packageName}@${d.versionSpec} (${d.file}:${d.line})`;
-        const msg = document.createElement("div");
-        msg.textContent = `${d.message} ${d.remediation}`;
-        card.append(head, msg);
-        supplyList.append(card);
-      }
-    }
+    if (res.depFindings.length === 0) renderEmpty(supplyList, t("noneSupply"));
+    else renderCards(supplyList, res.depFindings.map((d) => ({ severity: d.severity, text: depText(d, locale), where: `${d.file}:${d.line}`, tag: d.ruleId === "RISKY_INSTALL_HOOK" ? d.versionSpec : d.packageName })));
     const licList = $2("#licenses-list");
-    if (res.licenseFindings.length === 0) {
-      renderEmpty(licList, t("noneLicenses"));
-    } else {
-      licList.replaceChildren();
-      for (const l of res.licenseFindings) {
-        const card = document.createElement("div");
-        card.className = `finding-card ${l.severity}`;
-        const head = document.createElement("strong");
-        head.textContent = `[${l.ruleId}] (${l.severity}) ${l.packageName} [${l.licenseId} vs ${l.projectLicense}]`;
-        const msg = document.createElement("div");
-        msg.textContent = `${l.message} ${l.remediation}`;
-        card.append(head, msg);
-        licList.append(card);
-      }
-    }
-    const line = (text) => {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = text;
-      return p;
-    };
-    licList.prepend(line(t("licenseBasis", { license: res.projectLicense, source: t(`source_${res.projectLicenseSource}`) })));
-    const unknown = res.sbom.components.filter((c) => c.license === "UNKNOWN").length;
-    if (unknown > 0) licList.append(line(t("unknownLicenses", { n: unknown, total: res.sbom.components.length })));
-    $2("#sbom-output").value = JSON.stringify(res.sbom, null, 2);
+    if (res.licenseFindings.length === 0) renderEmpty(licList, t("noneLicenses"));
+    else renderCards(licList, res.licenseFindings.map((l) => ({ severity: l.severity, text: licenseText(l, locale), where: l.file, tag: l.licenseId })));
+    licList.prepend(el2("p", "muted", t("licenseBasis", { license: res.projectLicense, source: t(`source_${res.projectLicenseSource}`) })));
+    if (res.unknownLicenseCount > 0) licList.append(el2("p", "muted", t("unknownLicenses", { n: res.unknownLicenseCount, total: res.dependenciesCount })));
+    showSbom(JSON.stringify(res.sbom, null, 2));
     setDownloads();
   }
   function renderSastList(scan) {
     if (scan.sastAudit.scannedFiles === 0) return renderUnchecked("sast", t("noSource"));
-    $2("#kpi-sast").textContent = String(scan.sastAudit.findings.length);
+    setCount("sast", scan.sastAudit.findings);
     const list = $2("#sast-list");
     if (scan.sastAudit.findings.length === 0) return renderEmpty(list, t("noneSast"));
-    list.replaceChildren();
-    for (const s of scan.sastAudit.findings) {
-      const card = document.createElement("div");
-      card.className = `finding-card ${s.severity}`;
-      const head = document.createElement("strong");
-      head.textContent = `[${s.cweId} \xB7 ${s.ruleId}] (${s.severity}) ${s.file}:${s.line}`;
-      const msg = document.createElement("div");
-      msg.textContent = s.message;
-      const diff = document.createElement("pre");
-      diff.className = "remediation-diff";
-      diff.textContent = s.remediationDiff;
-      card.append(head, msg, diff);
-      list.append(card);
-    }
+    renderCards(list, scan.sastAudit.findings.map((s) => ({ severity: s.severity, text: sastText(s, locale), where: `${s.file}:${s.line}  ${s.snippet}`, tag: s.cweId, diff: true })));
   }
   let verdictDangerous = false;
   function maybeOfferPromo() {
@@ -4481,15 +4883,28 @@ async function mountPage() {
     readyBadge.className = cls;
     readyBadge.textContent = `${scan.readinessScore}/100`;
     readyBadge.classList.remove("hidden");
-    $2("#score-value").textContent = `${scan.readinessScore} / 100 (${scan.gateDecision})`;
+    $2("#score-value").textContent = `${scan.readinessScore} / 100 \xB7 ${t(scan.gateDecision === "GO" ? "go" : "noGo")}`;
     const meter = $2("#score-meter");
     meter.style.width = `${scan.readinessScore}%`;
     meter.className = `meter-fill ${scan.riskLevel === "dangerous" ? "danger" : scan.riskLevel === "caution" ? "caution" : ""}`;
-    $2("#scan-summary").textContent = scan.summary;
+    const groups = [
+      ["kpiSecrets", blocks(scan.secretAudit.findings, true)],
+      ["kpiSupply", blocks(scan.depsAndLicenses.depFindings)],
+      ["kpiSast", blocks(scan.sastAudit.findings)],
+      ["kpiLicenses", blocks(scan.depsAndLicenses.licenseFindings)]
+    ];
+    const blocking = groups.reduce((sum, [, n]) => sum + n, 0);
+    const list = groups.filter(([, n]) => n).map(([key, n]) => `${t(key)} ${n}`).join(locale === "zh" ? "\u3001" : ", ");
+    const incomplete = scan.coverage.skippedCount > 0 || scan.depsAndLicenses.brokenManifests.length > 0;
+    $2("#scan-summary").textContent = [
+      blocking ? t("sumNoGo", { n: blocking, list }) : incomplete ? "" : t("sumGo"),
+      incomplete ? t("sumIncomplete") : "",
+      scan.counts.total > blocking ? t("sumOther", { n: scan.counts.total - blocking }) : ""
+    ].filter(Boolean).join(locale === "zh" ? "" : " ");
     renderSecretsList(scan.secretAudit);
     renderDepsAndLicenses(scan.depsAndLicenses);
     renderSastList(scan);
-    verdictDangerous = scan.riskLevel === "dangerous";
+    verdictDangerous = scan.gateDecision !== "GO";
     maybeOfferPromo();
   }
   function renderCertificate(cert) {
@@ -4505,7 +4920,7 @@ async function mountPage() {
     if (!res) return;
     leaveDemo();
     renderScanAll(res.data);
-    renderCoverage(res.data.coverage, payload);
+    renderCoverage(res.data.coverage, payload, res.data.depsAndLicenses.brokenManifests);
     scanned = JSON.stringify(payload);
   }
   async function doSecrets() {
@@ -4517,7 +4932,7 @@ async function mountPage() {
       leaveDemo();
       renderSecretsList(res.data);
       renderCoverage(res.data.coverage, payload);
-      $2("#scan-summary").textContent = res.data.summary;
+      $2("#scan-summary").textContent = t("sumSecrets", { files: res.data.scannedFiles, n: res.data.findings.length, b: blocks(res.data.findings, true) });
       scanned = JSON.stringify(payload);
       switchTab("secrets");
       maybeOfferPromo();
@@ -4531,8 +4946,8 @@ async function mountPage() {
       dropStale(JSON.stringify(payload));
       leaveDemo();
       renderDepsAndLicenses(res.data);
-      renderCoverage(res.data.coverage, payload);
-      $2("#scan-summary").textContent = res.data.summary;
+      renderCoverage(res.data.coverage, payload, res.data.brokenManifests);
+      $2("#scan-summary").textContent = res.data.manifestsScanned || res.data.dependenciesCount ? t("sumDeps", { n: res.data.dependenciesCount, d: res.data.directCount, s: res.data.depFindings.length, l: res.data.licenseFindings.length }) : t("noManifest");
       scanned = JSON.stringify(payload);
       switchTab("supply");
       maybeOfferPromo();
@@ -4557,6 +4972,7 @@ async function mountPage() {
     codeInput.value = info.demo.files.find((f) => f.path.endsWith(".ts"))?.content ?? "";
     licenseInput.value = info.demo.projectLicense;
     const ask = async (url) => {
+      setBusy(1);
       try {
         const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ demo: "sample" }) });
         const data = await res.json().catch(() => ({}));
@@ -4564,6 +4980,8 @@ async function mountPage() {
         fail(t("requestFailed", { reason: data.error || `HTTP ${res.status}` }));
       } catch (error) {
         fail(t("requestFailed", { reason: error instanceof Error ? error.message : String(error) }));
+      } finally {
+        setBusy(-1);
       }
       return void 0;
     };
@@ -4585,6 +5003,7 @@ async function mountPage() {
   }
   async function runDemo() {
     if (account && !account.pro.isPro()) return runBuiltInDemo();
+    pasteBox.open = true;
     const demoEnv = info.demo.files.find((f) => f.path.startsWith(".env"))?.content ?? "";
     const demoPkg = info.demo.files.find((f) => f.path === "package.json")?.content ?? "";
     const demoCode = info.demo.files.find((f) => f.path.endsWith(".ts"))?.content ?? "";
@@ -4617,10 +5036,10 @@ async function mountPage() {
     picked.clear();
     renderFileList();
   }, { signal: stop.signal });
-  $2("#download-sbom").addEventListener("click", () => !(demoShown && denied("deps")) && download("shipshield-sbom.cdx.json", $2("#sbom-output").value, "application/json"), { signal: stop.signal });
+  $2("#download-sbom").addEventListener("click", () => !(demoShown && denied("deps")) && download("shipshield-sbom.cdx.json", sbomText, "application/json"), { signal: stop.signal });
   $2("#download-certificate").addEventListener("click", () => !(demoShown && denied("scan")) && download("shipshield-certificate.md", $2("#certificate-output").value, "text/markdown"), { signal: stop.signal });
   resetVerdict();
-  const onScan = () => void doScan();
+  const onScan = () => void (busy || doScan());
   const onSecrets = () => void doSecrets();
   const onDeps = () => void doDeps();
   const onCert = () => void doCertificate(true);
@@ -4639,11 +5058,22 @@ async function mountPage() {
     }
   };
   const tabHandlers = ["secrets", "supply", "sast", "sbom"].map((id) => {
-    const el2 = $2(`#tab-${id}`);
+    const el3 = $2(`#tab-${id}`);
     const fn = () => switchTab(id);
-    el2.addEventListener("click", fn);
-    return [el2, fn];
+    el3.addEventListener("click", fn);
+    return [el3, fn];
   });
+  $2(".tabs-bar").addEventListener("keydown", (event) => {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const tabs = [...document.querySelectorAll(".tab-btn")];
+    const next = tabs[(tabs.findIndex((tab) => tab.classList.contains("active")) + step + tabs.length) % tabs.length];
+    switchTab(next.dataset.tab);
+    next.focus();
+  }, { signal: stop.signal });
+  repoInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) onScan();
+  }, { signal: stop.signal });
   $2("#btn-scan").addEventListener("click", onScan);
   $2("#btn-secrets").addEventListener("click", onSecrets);
   $2("#btn-deps").addEventListener("click", onDeps);
@@ -4662,7 +5092,7 @@ async function mountPage() {
       $2("#btn-certificate").removeEventListener("click", onCert);
       $2("#try-example").removeEventListener("click", onTryExample);
       $2("#copy-agent-brief").removeEventListener("click", onCopyBrief);
-      for (const [el2, fn] of tabHandlers) el2.removeEventListener("click", fn);
+      for (const [el3, fn] of tabHandlers) el3.removeEventListener("click", fn);
       account?.pro.dispose();
       stop.abort();
     }

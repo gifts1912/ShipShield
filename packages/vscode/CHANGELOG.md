@@ -2,24 +2,36 @@
 
 ## Unreleased
 
+## 0.1.10 (2026-12-21)
+
+- On a slow or dead network the page no longer waits for the account answer: its buttons work at once, instead of after up to 8 seconds.
+- Far fewer false alarms. The code check now follows request data into SQL, shell, file and URL calls instead of matching single lines. Of 16 well-known open-source repositories, 15 used to be marked NO-GO; now 3 are, and two of those are vulnerable on purpose.
+- Finds leaked keys of many more services, with 220+ rules from gitleaks. New: check git history for keys that were deleted from the code.
+- Test samples and git-ignored `.env` files are listed as notes and no longer block the release. Skip a line with `shipshield:allow`, or paths with a `.shipshieldignore` file.
+- Python and Go code is checked too. New rules: server keys bundled into web pages, disabled certificate checks, unsafe deserialization, open redirects, guessable tokens and debug mode.
+- Look-alike package names are compared with 20,000+ popular packages; real packages with similar names are no longer reported. Packages missing from the lockfile are.
+- Without a lockfile, package names that are not in the offline list of common packages are listed once per manifest, as a note, so you can confirm that they exist. Names are not looked up online, so ShipShield cannot tell by itself.
+- Passwords are now fully hidden (`****`); only a provider's public key prefix such as `ghp_` is still shown. Account names and tokens inside dependency addresses are hidden too.
+- Reads npm, yarn, pnpm, bun, poetry, uv and pipenv lockfiles, so indirect dependencies and exact versions are in the SBOM. The SBOM now passes the official CycloneDX 1.5 schema.
+- License expressions such as `MIT OR GPL-3.0` are read correctly. Packages used only for development no longer block the release.
+- Clearer panel: plain wording, what blocks the release and why, the request parameter behind each finding, keyboard navigation, and a better dark theme and narrow layout.
+- Command line: readable text in a terminal, new `sbom` command, `--history`. `secrets` and `deps` now exit with 1 only when something blocks the release.
+
 ## 0.1.9 (2026-12-21)
 
 - Recommendations: the panel offers other Yunfan tools at the same three moments as every Yunfan plugin: right after a task finishes, after a result has been on screen for a few seconds, and in the account panel's "More tools" list. One card at a time, dismissable with one click, never while you are typing or while a problem needs your attention.
 - The card's slot now docks to the bottom of the window so a counted recommendation was really on screen.
-
 
 ## 0.1.8 (2026-12-21)
 
 - VS Code: the card payment page opens beside the panel instead of over it, so paying no longer hides the panel (with two or more editor groups open it takes a tab as before).
 - Narrow panels: the refund confirmation and error messages are no longer cut off.
 
-
 ## 0.1.7 (2026-12-20)
 
 - Buying by card (outside mainland China): the card form starts loading as soon as the Pro window or the account panel appears, comes back into the panel by itself when it was slow to load, and is drawn dark in a dark panel.
 - VS Code: the card payment page opens in the editor's own browser tab (VS Code 1.109 or later) instead of sending you to the system browser.
 - An account that already has Pro is no longer handed an unpaid order.
-
 
 ## 0.1.6 (2026-12-17)
 

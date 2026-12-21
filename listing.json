@@ -4,22 +4,22 @@
   "displayNameShort": "Secret Scan · ShipShield",
   "displayNameZh": "密钥泄露检查与代码安全扫描 · ShipShield",
   "displayNameMiniZh": "密钥泄露·ShipShield",
-  "description": "Secret scan and SBOM license check: flag leaked API keys (redacted), slopsquatting and typosquatting packages, CWE SAST issues and GPL risks; export a CycloneDX SBOM. Local secret scanner and code security for Cursor, Claude Code, VS Code.",
-  "descriptionZh": "密钥泄露检查与代码安全扫描：发版前在本机做密钥扫描（API Key 自动脱敏），检测 AI幻觉包、依赖投毒等供应链安全风险，扫描代码漏洞，生成 CycloneDX SBOM 并检查 GPL 开源协议风险；代码不出本机。",
-  "githubDescription": "Secret scan, code security & SBOM license check plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 密钥泄露检查与代码安全扫描插件：find leaked API keys, slopsquatting packages, CWE issues and GPL risks; export a CycloneDX SBOM. Runs locally.",
+  "description": "Secret scan and SBOM license check: find leaked API keys (git history too), typosquatting and suspected slopsquatting packages, CWE SAST issues and GPL risks; export a CycloneDX SBOM. Local code security for Cursor, Claude Code, VS Code.",
+  "descriptionZh": "密钥泄露检查与代码安全扫描：发版前在本机做密钥扫描（含 Git 历史，API Key 自动脱敏），找出仿冒依赖、疑似 AI幻觉包等供应链安全风险，扫描 SQL注入等代码漏洞，生成 SBOM 并检查 GPL 开源协议风险；代码不出本机。",
+  "githubDescription": "Secret scan, code security & SBOM license check plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 密钥泄露检查与代码安全扫描插件：find leaked API keys, typosquatting and suspected slopsquatting packages, CWE issues and GPL risks; export a CycloneDX SBOM. Runs locally.",
   "capabilities": [
-    "Scan working trees and staged diffs for leaked API keys, tokens, and high-entropy secrets with automatic redaction",
-    "Catch AI-hallucinated slopsquatting packages, typosquatted dependencies, unpinned URLs, and risky postinstall hooks",
-    "Run deterministic CWE static security rules against SQL/command injection, path traversal, SSRF, eval, and weak crypto",
-    "Generate CycloneDX 1.5 SBOM manifests and flag copyleft (GPL/AGPL) license contamination in dependency trees",
-    "Execute all 4 pre-ship security and compliance gates 100% offline on your computer"
+    "Find leaked API keys, private keys and .env passwords with 220+ rules in files, staged changes and git history; values are always masked",
+    "Catch look-alike package names, names AI is known to invent, names to confirm before installing, unpinned sources and risky install scripts in npm and PyPI projects",
+    "Follow request data through JavaScript, TypeScript, Vue, Python and Go code into SQL, shell, file and URL calls, with CWE ids and example fixes",
+    "Read npm, yarn, pnpm, bun, poetry, uv and pipenv lockfiles, export a CycloneDX 1.5 SBOM and flag GPL/AGPL conflicts",
+    "Run every check on your computer without uploading code, and give one GO or NO-GO answer"
   ],
   "capabilitiesZh": [
-    "发版前扫描工作区与暂存区代码，精准识别硬编码密钥、私钥与高熵凭据，报告全程自动脱敏防二次泄密",
-    "拦截 AI 幻觉捏造的投毒包名（Slopsquatting）、仿冒依赖、未锁定远端引用与高危安装脚本钩子",
-    "内置确定性 CWE 静态安全审计规则，覆盖 SQL/命令注入、路径穿越、SSRF、动态代码执行与弱加密算法检测",
-    "一键生成标准 CycloneDX 1.5 软件物料清单（SBOM），自动预警商业项目中的 GPL/AGPL 强传染开源协议风险",
-    "四重发版安全与合规门禁 100% 在本机离线执行，漏洞详情、密钥片段与依赖清单绝不外传"
+    "在代码、暂存区和 Git 历史里找 API 密钥、私钥和 .env 口令，内置 220 多条规则，显示时一律遮住",
+    "找出和常用包只差一点的仿冒包、已知的 AI 编造包名、安装前要先确认存在的包名、没有锁定版本的来源和危险的安装脚本（npm、PyPI）",
+    "追踪请求参数在 JS、TS、Vue、Python、Go 代码里流向哪里，找出 SQL 注入、命令注入、路径穿越等漏洞，给出 CWE 编号和改法示例",
+    "读取 npm、yarn、pnpm、bun、poetry、uv、pipenv 的锁文件，导出 CycloneDX 1.5 软件物料清单，提醒 GPL、AGPL 许可证冲突",
+    "全部在本机检查，代码不上传，最后给一个能不能发版的结论"
   ],
   "keywords": [
     "secret scan",
@@ -86,5 +86,9 @@
   },
   "homepage": "https://zhiyuanv.com/shipshield.html",
   "repository": "https://github.com/gifts1912/ShipShield",
+  "packageNames": {
+    "harness": "dsh-shipshield",
+    "mcp": "shipshield-mcp"
+  },
   "category": "development"
 }
