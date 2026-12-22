@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.11 (2026-12-22)
+
+- Every check, every finding and the GO / NO-GO verdict are free, without a usage limit. Exporting the release certificate and the CycloneDX SBOM needs Pro.
+- The page no longer opens the purchase dialog by itself: it appears only when you export the certificate or the SBOM.
+- The upgrade window says what is free and what the step needs.
+- The payment window can switch between WeChat Pay and a bank card.
+
 ## 0.1.10 (2026-12-21)
 
 - On a slow or dead network the page no longer waits for the account answer: its buttons work at once, instead of after up to 8 seconds.

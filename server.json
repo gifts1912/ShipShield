@@ -3,7 +3,7 @@
   "name": "com.zhiyuanv/shipshield",
   "title": "Secret Scan & SBOM License Check · ShipShield",
   "description": "Secret scan and SBOM license check: leaked API keys, typosquatting, CWE SAST, CycloneDX SBOM.",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "websiteUrl": "https://zhiyuanv.com/shipshield.html",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "shipshield-mcp",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "transport": {
         "type": "stdio"
       },

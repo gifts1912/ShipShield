@@ -13,6 +13,6 @@
   "walkthrough.stepSupply.description": "基于 Levenshtein 距离发现仿冒包与危险安装脚本，生成 CycloneDX 1.5 SBOM 并排查 AGPL/GPL 传染。\n[扫描当前工作区](command:shipshield.scanWorkspace)",
   "walkthrough.stepSupply.media": "walkthroughs/step-supply.zh-cn.md",
   "walkthrough.stepGate.title": "3. 查看 CWE 修复 Diff 并导出发版就绪证书",
-  "walkthrough.stepGate.description": "逐条展示 CWE 漏洞修复对比与 0–100 发版就绪评分，一键导出 .shipshield/certificate.md。\n[打开 ShipShield 工作台](command:shipshield.openStudio)",
+  "walkthrough.stepGate.description": "逐条展示 CWE 漏洞修复对比与 0–100 发版就绪评分，一键导出 .shipshield/certificate.md（需要 Pro）。\n[打开 ShipShield 工作台](command:shipshield.openStudio)",
   "walkthrough.stepGate.media": "walkthroughs/step-gate.zh-cn.md"
 }

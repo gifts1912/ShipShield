@@ -10,6 +10,6 @@ Secret scan and SBOM license check for DeepSeek Harness. One click in the right 
 You can also ask the model to run the check in chat, or use `/shipshield`.
 
 - Every check runs on your computer; code is not uploaded
-- Free for your first 5 codebases, without sign-in. After that Pro is ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
+- Every check, every finding with its fix, the score and the GO / NO-GO verdict are free, without sign-in and without a usage limit. Exporting the release certificate and the CycloneDX SBOM file needs Pro. Pro is ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
 
 Homepage: https://zhiyuanv.com/shipshield.html
