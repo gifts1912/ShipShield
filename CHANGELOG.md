@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.12 (2026-12-22)
+
+- Fixed: the link that switches the payment window between WeChat Pay and a bank card did nothing.
+- Easier to read: stronger contrast for the example strip and the payment status, and the price note always matches the amount charged.
+
 ## 0.1.11 (2026-12-22)
 
 - Every check, every finding and the GO / NO-GO verdict are free, without a usage limit. Exporting the release certificate and the CycloneDX SBOM needs Pro.
