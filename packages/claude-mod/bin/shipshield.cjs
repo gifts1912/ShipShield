@@ -15458,7 +15458,7 @@ __export(cli_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(cli_exports);
-var import_node_child_process4 = require("node:child_process");
+var import_node_child_process5 = require("node:child_process");
 var import_node_fs20 = require("node:fs");
 var import_node_path25 = require("node:path");
 var import_node_util2 = require("node:util");
@@ -20887,6 +20887,9 @@ var import_node_net = require("node:net");
 var import_node_path17 = require("node:path");
 var STOP_FRESH_MS = 3 * 6e4;
 
+// ../../packages/kit-node/dist/open-url.js
+var import_node_child_process3 = require("node:child_process");
+
 // src/account.ts
 var PROMO_PLACEMENTS = ["security_audited", "view_opened"];
 function createAccount(product) {
@@ -20952,7 +20955,7 @@ function createAccount(product) {
 }
 
 // src/core/files.ts
-var import_node_child_process3 = require("node:child_process");
+var import_node_child_process4 = require("node:child_process");
 var import_node_fs15 = require("node:fs");
 var import_node_path18 = require("node:path");
 var import_ignore = __toESM(require_ignore(), 1);
@@ -21073,7 +21076,7 @@ function walkWorkspaceFiles(repoPath, skip, exclude, onExcluded) {
   return collected;
 }
 function git(repoPath, args) {
-  return (0, import_node_child_process3.execFileSync)("git", ["-C", repoPath, "-c", "core.fsmonitor=false", ...args], {
+  return (0, import_node_child_process4.execFileSync)("git", ["-C", repoPath, "-c", "core.fsmonitor=false", ...args], {
     stdio: ["ignore", "pipe", "ignore"],
     timeout: 2e4,
     maxBuffer: 64 * 1024 * 1024,
@@ -21108,7 +21111,7 @@ function stagedVersions(repoPath, worktree, skip) {
   return staged;
 }
 function historyVersions(repoPath, skip) {
-  const run = (0, import_node_child_process3.spawnSync)(
+  const run = (0, import_node_child_process4.spawnSync)(
     "git",
     ["-C", repoPath, "-c", "core.fsmonitor=false", "-c", "core.quotepath=false", "log", "-p", "-U0", "--all", "--full-history", "--diff-filter=AMR", "--no-ext-diff", "--no-textconv", "--no-color", "--relative", "--format=%x00%h"],
     { stdio: ["ignore", "pipe", "ignore"], timeout: 12e4, maxBuffer: SCAN_LIMITS.historyBytes, env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_NO_LAZY_FETCH: "1" } }
@@ -21967,7 +21970,7 @@ var HAS_WELLFORMED = !!"".isWellFormed;
 // package.json
 var package_default = {
   name: "shipshield",
-  version: "0.1.17",
+  version: "0.1.19",
   private: true,
   type: "module",
   description: "Pre-flight code security, redacted secret scanning, AI slopsquatting supply-chain gate, CWE SAST, and CycloneDX SBOM compliance for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -45305,8 +45308,7 @@ var PRODUCT_CONFIG = {
   entitlement: "shipshield.pro",
   appName: "ShipShield",
   homeDir: ".shipshield",
-  trialDays: 0,
-  refundDays: 7
+  trialDays: 0
 };
 var PRICE = { zh: "\xA519.9", en: "$5", fen: 1990, cents: 500 };
 
@@ -74922,13 +74924,13 @@ var ProRequired = class extends Error {
   }
 };
 var SOLD_PRICE = PRODUCT.sold?.price;
-var PRO_REQUIRED_MCP = `The release certificate and the full SBOM file need ${PRODUCT.name} Pro` + (SOLD_PRICE ? `: ${SOLD_PRICE.zh} lifetime (7-day full refund) in mainland China or ${SOLD_PRICE.en} lifetime (7-day full refund) elsewhere` : "") + ". No file was written. Every scan, all findings and the GO / NO-GO verdict stay free and unlimited. Tell the user that, and stop. Do not write a certificate or SBOM yourself to get around it.";
+var PRO_REQUIRED_MCP = `The release certificate and the full SBOM file need ${PRODUCT.name} Pro` + (SOLD_PRICE ? `: ${SOLD_PRICE.zh} lifetime in mainland China or ${SOLD_PRICE.en} lifetime elsewhere` : "") + ". No file was written. Every scan, all findings and the GO / NO-GO verdict stay free and unlimited. Tell the user that, and stop. Do not write a certificate or SBOM yourself to get around it.";
 function proRequiredText(locale) {
   if (locale === "zh") {
-    const offer2 = SOLD_PRICE ? `\uFF08${SOLD_PRICE.zh} \u7EC8\u8EAB\u4E70\u65AD\uFF0C\u8D2D\u540E 7 \u5929\u5185\u65E0\u7406\u7531\u5168\u989D\u9000\u6B3E\uFF09` : "";
+    const offer2 = SOLD_PRICE ? `\uFF08${SOLD_PRICE.zh} \u7EC8\u8EAB\u4E70\u65AD\uFF09` : "";
     return `\u5BFC\u51FA\u53D1\u7248\u8BC1\u4E66\u548C SBOM \u6587\u4EF6\u9700\u8981 ${PRODUCT.name} Pro${offer2}\u3002\u6CA1\u6709\u5199\u6587\u4EF6\uFF1B\u6240\u6709\u68C0\u67E5\u3001\u5168\u90E8\u95EE\u9898\u660E\u7EC6\u548C\u80FD\u5426\u53D1\u7248\u7684\u7ED3\u8BBA\u4E00\u76F4\u514D\u8D39\u3002`;
   }
-  const offer = SOLD_PRICE ? ` (${SOLD_PRICE.en} lifetime, 7-day full refund)` : "";
+  const offer = SOLD_PRICE ? ` (${SOLD_PRICE.en} lifetime)` : "";
   return `Exporting the release certificate and the SBOM file needs ${PRODUCT.name} Pro${offer}. No file was written; every check, all findings and the GO / NO-GO verdict stay free.`;
 }
 function createDemo() {
@@ -75437,7 +75439,7 @@ function webDir() {
 function openInBrowser(url2) {
   if (process.env[`${PRODUCT.envPrefix}_NO_BROWSER`] === "1" || !/^https?:\/\//.test(url2)) return;
   const [command, args] = process.platform === "darwin" ? ["open", [url2]] : process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url2]] : ["xdg-open", [url2]];
-  (0, import_node_child_process4.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
+  (0, import_node_child_process5.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
 }
 function printSteps(steps2) {
   for (const step of steps2) {

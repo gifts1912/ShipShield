@@ -101,7 +101,7 @@ Optional environment variables:
 
 - **100% Local**: Zero source code uploaded to external servers, zero raw secrets echoed or stored unredacted.
 - **Free**: Every check, every finding with its fix, the score and the GO / NO-GO verdict are free, without sign-in and without a usage limit. The built-in example in the Studio is always free.
-- **Pro**: exporting the release certificate and the CycloneDX SBOM file needs Pro. ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card), both with a 7-day full refund. Earlier purchases remain valid forever.
+- **Pro**: exporting the release certificate and the CycloneDX SBOM file needs Pro. ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card), both. Earlier purchases remain valid forever.
 
 ## Links
 
